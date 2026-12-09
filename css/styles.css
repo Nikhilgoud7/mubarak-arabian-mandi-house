@@ -141,6 +141,8 @@ img {
 .section {
   padding: 76px 0;
   position: relative;
+  z-index: 1;
+  isolation: isolate;
 }
 
 .section-parchment {
@@ -1581,6 +1583,9 @@ img {
 
 .map-frame-wrap {
   position: relative;
+  z-index: 1;
+  isolation: isolate;
+  contain: layout paint;
   border-radius: var(--radius-lg);
   overflow: hidden;
   border: 1px solid var(--gold-hairline);
