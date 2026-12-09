@@ -1,0 +1,74 @@
+/* ==========================================================================
+   MUBARAK ARABIAN MANDI HOUSE (@Kachiguda, Hyderabad)
+   Design Tokens — "Royal Arabian Majlis at Night"
+   Dark Espresso (#0E0B09), Midnight Green (#14231E), Antique Gold (#C9A24D)
+   Zero Neon · Zero Purple Gradients · Matte Tactile Editorial Hierarchy
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces */
+  --bg-primary: #0E0B09;
+  --bg-secondary: #14231E;
+  --bg-elevated: #17120E;
+  --bg-elevated-green: #1A2D27;
+  --bg-glass: rgba(14, 11, 9, 0.90);
+  --bg-scrim: rgba(14, 11, 9, 0.72);
+
+  /* Signature Antique Gold Palette */
+  --gold: #C9A24D;
+  --gold-soft: #E3C77A;
+  --gold-deep: #8F6F2A;
+  --gold-tint: rgba(201, 162, 77, 0.10);
+  --gold-gradient: linear-gradient(135deg, #E3C77A 0%, #C9A24D 52%, #8F6F2A 100%);
+
+  /* High-Contrast Typography Colors (WCAG AA+ on #0E0B09 & #14231E) */
+  --ivory: #F4EBDD;
+  --sand: #B9A98F;
+  --sand-muted: #9E8F78;
+
+  /* Architectural Hairline Borders */
+  --line: rgba(201, 162, 77, 0.25);
+  --line-strong: rgba(201, 162, 77, 0.48);
+  --line-subtle: rgba(244, 235, 221, 0.10);
+
+  /* Semantic Dietary & Validation Accents */
+  --veg-green: #3FA865;
+  --nonveg-crimson: #C95151;
+  --error-coral: #EE8880;
+  --whatsapp-green: #25D366;
+
+  /* Typography Families */
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-display: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-arabic: 'Amiri', Georgia, serif;
+
+  /* Cohesive Modular Type Scale (8 steps, readable mobile baseline) */
+  --text-xs: 0.8125rem;    /* 13px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-md: 1.1875rem;    /* 19px */
+  --text-lg: 1.5rem;       /* 24px */
+  --text-xl: 2rem;         /* 32px */
+  --text-2xl: 2.75rem;     /* 44px */
+  --text-3xl: 3.75rem;     /* 60px */
+
+  /* Spacing & Layout */
+  --container-max: 1200px;
+  --section-pad-y: clamp(4.5rem, 8vw, 7rem);
+  --header-height: 76px;
+
+  /* Shapes & Subtle Elevation */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-arch: 999px 999px 10px 10px;
+  --radius-full: 9999px;
+  --shadow-majlis: 0 20px 50px rgba(0, 0, 0, 0.48);
+  --shadow-gold-glow: 0 0 24px rgba(201, 162, 77, 0.24);
+
+  /* Editorial Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 240ms;
+  --duration-reveal: 750ms;
+}

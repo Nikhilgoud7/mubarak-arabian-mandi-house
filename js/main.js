@@ -1,20 +1,61 @@
 /**
  * Mubarak Arabian Mandi House (@Kachiguda, Hyderabad)
- * Client-Side Interactive Menu with Unique Dish Photography, Portion Variant Selector, & WhatsApp Table Booking Engine
- * Complies with PRD Section 3, 4, 5 & 6 (DPDP Act 2023 client-side transit)
+ * Client-Side Interactive Menu (Editorial Dotted-Leader), Lightbox Gallery,
+ * Scroll Header / Reveal Motion & WhatsApp Table Booking Engine (DPDP Act 2023 compliant)
  */
 
 const RESTAURANT_WHATSAPP_NUMBER = '918096808181';
 
 document.addEventListener('DOMContentLoaded', () => {
+  initHeaderAndScrollSpy();
   initMobileDrawer();
   initLiveHoursStatus();
+  initGalleryLightbox();
   initInteractiveMenu();
   initBookingEngine();
+  initScrollReveal();
 });
 
 /* ==========================================================================
-   1. Mobile Drawer Navigation
+   1. Sticky Transparent-to-Dark Header & Scroll Spy
+   ========================================================================== */
+function initHeaderAndScrollSpy() {
+  const headerWrap = document.getElementById('siteHeader');
+  const bottomItems = document.querySelectorAll('.bottom-bar-item[data-nav-target]');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const trackedIds = ['top', 'signature', 'ambiance', 'menu', 'reservations', 'location'];
+
+  const updateScrollState = () => {
+    if (headerWrap) {
+      headerWrap.classList.toggle('scrolled', window.scrollY > 40);
+    }
+
+    let currentSection = 'top';
+    const scrollMarker = window.scrollY + 140;
+    for (const id of trackedIds) {
+      const el = document.getElementById(id);
+      if (el && el.offsetTop <= scrollMarker) {
+        currentSection = id;
+      }
+    }
+
+    navLinks.forEach((link) => {
+      const href = link.getAttribute('href') || '';
+      link.classList.toggle('active', href === `#${currentSection}`);
+    });
+
+    bottomItems.forEach((item) => {
+      const target = item.getAttribute('data-nav-target');
+      item.classList.toggle('active', target === currentSection);
+    });
+  };
+
+  window.addEventListener('scroll', updateScrollState, { passive: true });
+  updateScrollState();
+}
+
+/* ==========================================================================
+   2. Mobile Drawer Navigation
    ========================================================================== */
 function initMobileDrawer() {
   const toggleBtn = document.getElementById('drawerToggle');
@@ -54,7 +95,7 @@ function initMobileDrawer() {
 }
 
 /* ==========================================================================
-   2. Operating Hours Status (Monday – Sunday, 12:00 PM – 12:30 AM IST)
+   3. Live Operating Hours Badge (Monday – Sunday, 12:00 PM – 12:30 AM IST)
    ========================================================================== */
 function initLiveHoursStatus() {
   const badge = document.getElementById('liveHoursBadge');
@@ -66,7 +107,6 @@ function initLiveHoursStatus() {
     const istDate = new Date(istString);
     const totalMinutes = istDate.getHours() * 60 + istDate.getMinutes();
 
-    // Open from 12:00 PM (720) to 12:30 AM (30 mins past midnight)
     const isOpen = totalMinutes >= 720 || totalMinutes <= 30;
     if (isOpen) {
       badge.innerHTML = `<span class="status-dot open" aria-hidden="true"></span>Open Now · Until 12:30 AM`;
@@ -74,32 +114,103 @@ function initLiveHoursStatus() {
       badge.innerHTML = `<span class="status-dot closed" aria-hidden="true"></span>Opens Daily at 12:00 PM`;
     }
   } catch (e) {
-    // Keep default fallback
+    // Fallback text retained
   }
 }
 
 /* ==========================================================================
-   3. Icon Helper (Zero Emojis)
+   4. Soft Lightbox Gallery (Ambiance & Dining Photography)
    ========================================================================== */
-function renderSpiceIcon(spiceLevel) {
-  if (spiceLevel === 'Spicy') {
-    return `<svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`;
-  }
-  if (spiceLevel === 'Medium') {
-    return `<svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2"/></svg>`;
-  }
-  return `<svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`;
+function initGalleryLightbox() {
+  const gallery = document.getElementById('majlisGallery');
+  const lightbox = document.getElementById('galleryLightbox');
+  const lbImg = document.getElementById('lightboxImage');
+  const lbCaption = document.getElementById('lightboxCaption');
+  const btnClose = document.getElementById('lightboxClose');
+  const btnPrev = document.getElementById('lightboxPrev');
+  const btnNext = document.getElementById('lightboxNext');
+
+  if (!gallery || !lightbox || !lbImg || !lbCaption) return;
+
+  const tiles = Array.from(gallery.querySelectorAll('[data-lightbox-index]'));
+  const slides = tiles.map((tile) => {
+    const img = tile.querySelector('img');
+    const webp = tile.querySelector('source[type="image/webp"]');
+    const cap = tile.querySelector('.gallery-tile-caption');
+    return {
+      src: webp ? webp.getAttribute('srcset') : (img ? img.getAttribute('src') : ''),
+      alt: img ? img.getAttribute('alt') : '',
+      caption: cap ? cap.textContent.trim() : ''
+    };
+  });
+
+  let activeIdx = 0;
+
+  const showSlide = (idx) => {
+    activeIdx = (idx + slides.length) % slides.length;
+    const slide = slides[activeIdx];
+    lbImg.src = slide.src;
+    lbImg.alt = slide.alt;
+    lbCaption.textContent = slide.caption;
+  };
+
+  const openLightbox = (idx) => {
+    showSlide(idx);
+    lightbox.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeLightbox = () => {
+    lightbox.classList.remove('active');
+    document.body.style.overflow = '';
+  };
+
+  tiles.forEach((tile) => {
+    tile.addEventListener('click', () => {
+      const idx = parseInt(tile.getAttribute('data-lightbox-index'), 10) || 0;
+      openLightbox(idx);
+    });
+  });
+
+  if (btnClose) btnClose.addEventListener('click', closeLightbox);
+  if (btnPrev) btnPrev.addEventListener('click', () => showSlide(activeIdx - 1));
+  if (btnNext) btnNext.addEventListener('click', () => showSlide(activeIdx + 1));
+
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox.classList.contains('active')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') showSlide(activeIdx - 1);
+    if (e.key === 'ArrowRight') showSlide(activeIdx + 1);
+  });
 }
 
 /* ==========================================================================
-   4. Interactive Digital Menu (Unique Dish Cards + Interactive Portions)
+   5. Picture Helper (Derives AVIF/WebP + Fallback with explicit dimensions)
+   ========================================================================== */
+function renderMenuPicture(imagePath, altText) {
+  const fileName = imagePath.split('/').pop().replace(/\.[^.]+$/, '');
+  return `
+    <picture>
+      <source srcset="assets/avif/${escapeHtml(fileName)}.avif" type="image/avif">
+      <source srcset="assets/webp/${escapeHtml(fileName)}.webp" type="image/webp">
+      <img src="${escapeHtml(imagePath)}" alt="${escapeHtml(altText)}" width="960" height="720" loading="lazy">
+    </picture>
+  `;
+}
+
+/* ==========================================================================
+   6. Interactive Digital Menu (Dotted-Leader List + Keyboard Tabs)
    ========================================================================== */
 function initInteractiveMenu() {
   const menuGrid = document.getElementById('menuGridContainer');
   if (!menuGrid || typeof MENU_ITEMS === 'undefined') return;
 
   const searchInput = document.getElementById('menuSearchInput');
-  const categoryTabs = document.querySelectorAll('.category-tab');
+  const categoryTabs = Array.from(document.querySelectorAll('.category-tab'));
   const dietButtons = document.querySelectorAll('.diet-btn');
   const resultsCountEl = document.getElementById('menuResultsCount');
 
@@ -141,10 +252,10 @@ function initInteractiveMenu() {
 
     if (filtered.length === 0) {
       menuGrid.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 48px 20px; background: var(--bg-surface); border: 1px dashed var(--gold-hairline); border-radius: var(--radius-md);">
+        <div style="grid-column: 1 / -1; text-align: center; padding: 48px 20px; border: 1px dashed var(--line-strong); border-radius: var(--radius-md); background: rgba(14,11,9,0.4);">
           <h3 style="font-size: var(--text-lg); margin-bottom: 8px;">No dishes match your filter</h3>
-          <p style="font-size: var(--text-sm); color: var(--text-muted); margin-bottom: 16px;">Try clearing your search or switching back to All Offerings.</p>
-          <button type="button" class="btn btn-outline-dark btn-sm" onclick="window.resetMenuFilters()">Reset Filters</button>
+          <p style="font-size: var(--text-sm); color: var(--sand); margin-bottom: 18px;">Try clearing your search or switching back to All Offerings.</p>
+          <button type="button" class="btn btn-gold-outline btn-sm" onclick="window.resetMenuFilters()">Reset Filters</button>
         </div>
       `;
       return;
@@ -152,14 +263,8 @@ function initInteractiveMenu() {
 
     menuGrid.innerHTML = filtered
       .map((item) => {
-        const spiceClass = item.spiceLevel === 'Spicy' ? 'spicy' : '';
         const defaultVariant = item.variants[0];
-        const minPrice = Math.min(...item.variants.map((v) => v.price));
-        const maxPrice = Math.max(...item.variants.map((v) => v.price));
-        const priceRangeDisplay =
-          minPrice === maxPrice
-            ? `₹${minPrice.toLocaleString('en-IN')}`
-            : `₹${defaultVariant.price.toLocaleString('en-IN')}`;
+        const priceDisplay = `₹${defaultVariant.price.toLocaleString('en-IN')}`;
 
         const variantButtonsHtml = item.variants
           .map(
@@ -179,36 +284,30 @@ function initInteractiveMenu() {
 
         return `
           <article class="menu-card" data-dish-id="${escapeHtml(item.id)}">
-            <div class="menu-card-media">
-              <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy">
-              <span class="menu-card-media-tag">${escapeHtml(item.subCategory)}</span>
+            <div class="menu-card-thumb">
+              ${renderMenuPicture(item.image, item.name)}
             </div>
             <div class="menu-card-content">
-              <div>
-                <div class="menu-card-header">
-                  <span class="fssai-mark ${item.isVeg ? 'veg' : 'non-veg'}" title="${item.isVeg ? 'Vegetarian' : 'Non-Vegetarian'}" aria-label="${item.isVeg ? 'Vegetarian' : 'Non-Vegetarian'}"></span>
-                  <div class="dish-title-wrap">
-                    <h4 class="dish-name">${escapeHtml(item.name)}</h4>
-                    ${item.tag ? `<div class="dish-subcat">${escapeHtml(item.tag)}</div>` : ''}
-                  </div>
-                  <div class="dish-price">${priceRangeDisplay}</div>
-                </div>
-                <p class="dish-desc">${escapeHtml(item.description)}</p>
+              <div class="menu-card-header">
+                <span class="fssai-dot ${item.isVeg ? 'veg' : 'non-veg'}" title="${item.isVeg ? 'Vegetarian' : 'Non-Vegetarian'}" aria-label="${item.isVeg ? 'Vegetarian' : 'Non-Vegetarian'}"></span>
+                <h4 class="dish-name">${escapeHtml(item.name)}</h4>
+                <span class="dish-dotted-leader" aria-hidden="true"></span>
+                <span class="dish-price">${priceDisplay}</span>
+              </div>
+              <p class="dish-desc">${escapeHtml(item.description)}</p>
+              <div class="dish-controls-row">
                 <div class="portion-pills-group" role="group" aria-label="Select portion for ${escapeHtml(item.name)}">
                   ${variantButtonsHtml}
                 </div>
-              </div>
-              <div class="dish-meta-row">
-                <span class="spice-pill ${spiceClass}">${renderSpiceIcon(item.spiceLevel)} ${escapeHtml(item.spiceLevel)}</span>
                 <button
                   type="button"
-                  class="btn btn-outline-dark btn-sm add-note-btn"
+                  class="add-note-btn"
                   data-dish-name="${escapeHtml(item.name)}"
                   data-selected-portion="${escapeHtml(defaultVariant.portion)}"
                   data-selected-price="${defaultVariant.price}"
                   onclick="window.addDishToBookingNote(this)"
                 >
-                  Add to Note
+                  + Pre-note
                 </button>
               </div>
             </div>
@@ -265,16 +364,37 @@ function initInteractiveMenu() {
     });
   }
 
-  categoryTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      categoryTabs.forEach((t) => {
-        t.classList.remove('active');
-        t.setAttribute('aria-selected', 'false');
-      });
-      tab.classList.add('active');
-      tab.setAttribute('aria-selected', 'true');
-      activeCategory = tab.getAttribute('data-category');
-      renderMenu();
+  const activateCategoryTab = (tab, focusTab = false) => {
+    categoryTabs.forEach((t) => {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    tab.classList.add('active');
+    tab.setAttribute('aria-selected', 'true');
+    if (focusTab) tab.focus();
+    tab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    activeCategory = tab.getAttribute('data-category');
+    renderMenu();
+  };
+
+  categoryTabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => activateCategoryTab(tab));
+
+    // Full WAI-ARIA horizontal tablist keyboard navigation
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        activateCategoryTab(categoryTabs[(idx + 1) % categoryTabs.length], true);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        activateCategoryTab(categoryTabs[(idx - 1 + categoryTabs.length) % categoryTabs.length], true);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        activateCategoryTab(categoryTabs[0], true);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        activateCategoryTab(categoryTabs[categoryTabs.length - 1], true);
+      }
     });
   });
 
@@ -294,7 +414,11 @@ function initInteractiveMenu() {
     activeDiet = 'all';
     searchQuery = '';
     if (searchInput) searchInput.value = '';
-    categoryTabs.forEach((t) => t.classList.toggle('active', t.getAttribute('data-category') === 'all'));
+    categoryTabs.forEach((t) => {
+      const isAll = t.getAttribute('data-category') === 'all';
+      t.classList.toggle('active', isAll);
+      t.setAttribute('aria-selected', isAll ? 'true' : 'false');
+    });
     dietButtons.forEach((b) => {
       b.classList.remove('active', 'veg-active', 'nonveg-active');
       if (b.getAttribute('data-diet') === 'all') b.classList.add('active');
@@ -304,7 +428,7 @@ function initInteractiveMenu() {
 
   window.jumpToMenuCategory = (catId) => {
     const targetTab = document.querySelector(`.category-tab[data-category="${catId}"]`);
-    if (targetTab) targetTab.click();
+    if (targetTab) activateCategoryTab(targetTab);
     const menuSection = document.getElementById('menu');
     if (menuSection) menuSection.scrollIntoView({ behavior: 'smooth' });
   };
@@ -313,14 +437,18 @@ function initInteractiveMenu() {
 }
 
 /* ==========================================================================
-   5. WhatsApp Table Booking Engine (PRD Section 4 & Section 6 Compliant)
+   7. WhatsApp Table Booking Engine (Time Chips, Stepper & DPDP Compliant)
    ========================================================================== */
 function initBookingEngine() {
   const form = document.getElementById('table-booking-form');
   if (!form) return;
 
   const dateInput = document.getElementById('book_date');
+  const timeInput = document.getElementById('book_time');
+  const timeChips = document.querySelectorAll('.time-chip');
   const guestInput = document.getElementById('guest_count');
+  const decBtn = document.getElementById('guestDecrement');
+  const incBtn = document.getElementById('guestIncrement');
   const largePartyAlert = document.getElementById('largePartyAlert');
   const pdrNoticeAlert = document.getElementById('pdrNoticeAlert');
   const seatingInput = document.getElementById('seating_pref');
@@ -335,6 +463,22 @@ function initBookingEngine() {
     if (!dateInput.value) dateInput.value = todayStr;
   }
 
+  // Time Slot Chip Sync
+  timeChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      timeChips.forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+      if (timeInput) {
+        timeInput.value = chip.getAttribute('data-time') || '08:00 PM';
+      }
+      const errEl = document.getElementById('err_book_time');
+      if (errEl) {
+        errEl.classList.remove('visible');
+        errEl.textContent = '';
+      }
+    });
+  });
+
   const evaluateCohortRules = () => {
     const guests = parseInt(guestInput ? guestInput.value : '0', 10) || 0;
     const seating = seatingInput ? seatingInput.value : '';
@@ -348,16 +492,51 @@ function initBookingEngine() {
     }
   };
 
+  // Party Size Stepper (1–30 via buttons, manual input still supports >30 notice check)
+  if (decBtn && guestInput) {
+    decBtn.addEventListener('click', () => {
+      const curr = parseInt(guestInput.value, 10) || 1;
+      guestInput.value = String(Math.max(1, curr - 1));
+      evaluateCohortRules();
+    });
+  }
+  if (incBtn && guestInput) {
+    incBtn.addEventListener('click', () => {
+      const curr = parseInt(guestInput.value, 10) || 1;
+      guestInput.value = String(Math.min(30, curr + 1));
+      evaluateCohortRules();
+    });
+  }
+
   if (guestInput) guestInput.addEventListener('input', evaluateCohortRules);
   if (seatingInput) seatingInput.addEventListener('change', evaluateCohortRules);
   evaluateCohortRules();
 
   form.addEventListener('submit', submitBooking);
+
+  // Allow Escape or backdrop click to close booking confirmation modal
+  const modal = document.getElementById('bookingModalBackdrop');
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) window.closeBookingModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('active')) {
+        window.closeBookingModal();
+      }
+    });
+  }
 }
 
 function submitBooking(event) {
   event.preventDefault();
   clearAllFormErrors();
+
+  const inlineSuccess = document.getElementById('bookingInlineSuccess');
+  if (inlineSuccess) {
+    inlineSuccess.classList.remove('visible');
+    inlineSuccess.textContent = '';
+  }
 
   const nameEl = document.getElementById('cust_name');
   const phoneEl = document.getElementById('cust_phone');
@@ -384,8 +563,9 @@ function submitBooking(event) {
     hasError = true;
   }
 
-  const phoneRegex = /^(\+91[\-\s]?)?[0]?(91)?[6789]\d{9}$/;
-  if (!phoneRegex.test(phone)) {
+  const normalizedPhone = phone.replace(/[\s\-()]/g, '');
+  const phoneRegex = /^(\+?91|0)?[6789]\d{9}$/;
+  if (!phoneRegex.test(normalizedPhone)) {
     showFieldError('err_cust_phone', 'Enter a valid 10-digit Indian mobile number (starting with 6–9).');
     hasError = true;
   }
@@ -429,6 +609,11 @@ function submitBooking(event) {
 
   const targetUrl = `https://wa.me/${RESTAURANT_WHATSAPP_NUMBER}?text=${encodeURIComponent(rawMessage)}`;
 
+  if (inlineSuccess) {
+    inlineSuccess.innerHTML = `<strong>Reservation Prepared for ${escapeHtml(name)}</strong> — ${escapeHtml(String(guestsNum))} Guests on ${escapeHtml(date)} at ${escapeHtml(time)} (${escapeHtml(seating)}). Opening WhatsApp to confirm with our Kachiguda desk.`;
+    inlineSuccess.classList.add('visible');
+  }
+
   showConfirmationModal({ name, phone, date, time, guests: guestsNum, seating, notes }, targetUrl);
   window.open(targetUrl, '_blank', 'noopener,noreferrer');
 }
@@ -458,8 +643,8 @@ function showConfirmationModal(booking, whatsappUrl) {
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
       <div class="modal-banner">
         <button type="button" class="modal-close" onclick="window.closeBookingModal()" aria-label="Close reservation modal">&times;</button>
-        <h3 id="modalHeading">WhatsApp Reservation Ready</h3>
-        <p style="font-size: var(--text-sm); color: var(--text-light-muted); margin-top: 4px;">
+        <h3 id="modalHeading" style="font-size:var(--text-lg);">WhatsApp Reservation Ready</h3>
+        <p style="font-size: var(--text-xs); color: var(--sand); margin-top: 4px;">
           Zero-Database Direct WhatsApp Handshake · No Advance Fee
         </p>
       </div>
@@ -474,12 +659,12 @@ function showConfirmationModal(booking, whatsappUrl) {
         </div>
 
         ${isLargeOrPDR ? `
-          <div style="background: rgba(122, 35, 46, 0.08); border: 1px solid var(--burgundy); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 16px; font-size: var(--text-sm); color: var(--espresso-dark);">
+          <div style="background: var(--gold-tint); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 16px; font-size: var(--text-sm); color: var(--ivory);">
             <strong>Phone Confirmation Note:</strong> Parties over 10 guests or Private Dining Room (PDR) requests also require a quick phone confirmation at <strong>+91 80968 08181</strong>.
           </div>
         ` : ''}
 
-        <p style="font-size: var(--text-xs); color: var(--text-muted); margin-bottom: 16px;">
+        <p style="font-size: var(--text-xs); color: var(--sand); margin-bottom: 16px;">
           Reserved tables are held for 15–20 minutes past your slot during peak hours (7:30 PM – 10:30 PM).
         </p>
 
@@ -487,7 +672,7 @@ function showConfirmationModal(booking, whatsappUrl) {
           <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" style="width: 100%;">
             Open WhatsApp &amp; Send Request
           </a>
-          <a href="tel:+918096808181" class="btn btn-outline-dark" style="width: 100%;">
+          <a href="tel:+918096808181" class="btn btn-gold-outline" style="width: 100%;">
             Call +91 80968 08181
           </a>
         </div>
@@ -508,7 +693,37 @@ window.closeBookingModal = () => {
 };
 
 /* ==========================================================================
-   6. Utilities
+   8. Editorial Scroll Reveal (IntersectionObserver, Respects Reduced Motion)
+   ========================================================================== */
+function initScrollReveal() {
+  const nodes = document.querySelectorAll('.reveal-up');
+  if (!nodes.length) return;
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+    nodes.forEach((el) => el.classList.add('in-view'));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+  );
+
+  nodes.forEach((el, idx) => {
+    el.style.setProperty('--reveal-delay', `${Math.min(idx % 3, 2) * 80}ms`);
+    observer.observe(el);
+  });
+}
+
+/* ==========================================================================
+   9. Utilities
    ========================================================================== */
 function escapeHtml(str) {
   if (!str) return '';
