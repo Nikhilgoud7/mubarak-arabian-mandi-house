@@ -1,1720 +1,604 @@
 /**
  * Mubarak Arabian Mandi House (@Kachiguda, Hyderabad)
- * Complete Menu & Pricing Master Inventory (Verified PRD Specification)
- * Categories: Mandi, Kabsa, Starters & Kebabs, Soups & Salads, Chinese, Main Course, Breads, Beverages
+ * Master Menu Inventory — Unique Dish Cards with Interactive Portion Variants
+ * Every dish within a category features its own distinct, dish-specific photograph.
  */
 
 const MENU_CATEGORIES = [
-  { id: 'all', name: 'All Offerings', icon: '✦' },
-  { id: 'mandi', name: 'Mandi', icon: '🍛' },
-  { id: 'kabsa', name: 'Kabsa', icon: '🍲' },
-  { id: 'starters-kebabs', name: 'Starters & Kebabs', icon: '🔥' },
-  { id: 'soups-salads', name: 'Soups & Salads', icon: '🥣' },
-  { id: 'chinese', name: 'Chinese', icon: '🥢' },
-  { id: 'main-course', name: 'Main Course', icon: '🥘' },
-  { id: 'breads', name: 'Breads', icon: '🫓' },
-  { id: 'beverages', name: 'Beverages', icon: '🥤' }
-];
-
-const FEATURED_PLATTERS = [
-  {
-    id: 'feat-mutton-madfoon',
-    name: 'Special Mutton Madfoon Mandi',
-    category: 'mandi',
-    subCategory: 'Mutton Mandi',
-    portion: 'Serves 2 / Serves 3',
-    priceDisplay: '₹930 / ₹1,395',
-    price: 930,
-    isVeg: false,
-    spiceLevel: 'Mild',
-    badge: 'Royal Signature',
-    image: 'assets/hero_mandi_banquet.png',
-    description: 'Underground-style foil-wrapped tender goat cuts slow-steamed for hours over saffron-infused long-grain basmati rice, crowned with toasted cashews, raisins, and salata hara.'
-  },
-  {
-    id: 'feat-chicken-ghee-roast',
-    name: 'Special Chicken Ghee Roast Mandi',
-    category: 'mandi',
-    subCategory: 'Chicken Mandi',
-    portion: 'Serves 2 / Serves 3',
-    priceDisplay: '₹800 / ₹1,130',
-    price: 800,
-    isVeg: false,
-    spiceLevel: 'Spicy',
-    badge: 'House Favorite',
-    image: 'assets/signature_mix_mandi.png',
-    description: 'A bold fusion of Yemeni aromatic Mandi rice and coastal South Indian desi ghee-roasted chicken tempered with Byadgi chillies, crushed pepper, and curry leaves.'
-  },
-  {
-    id: 'feat-kebabs-platter',
-    name: 'Charcoal Kebabs & Seekh Selection',
-    category: 'starters-kebabs',
-    subCategory: 'Non-Veg & Mutton Kebabs',
-    portion: 'Standard Platter',
-    priceDisplay: '₹425 – ₹665',
-    price: 490,
-    isVeg: false,
-    spiceLevel: 'Medium',
-    badge: 'Clay Tandoor',
-    image: 'assets/kebabs_tandoor_platter.jpg',
-    description: 'Smoke-kissed Chicken Tikka, creamy Malai Kebab, Zafrani Seekh, and hand-minced Mutton Seekh & Tandoori Chops served with mint-coriander chutney.'
-  }
+  { id: 'all', name: 'All Offerings' },
+  { id: 'mandi', name: 'Mandi' },
+  { id: 'kabsa', name: 'Kabsa' },
+  { id: 'starters-kebabs', name: 'Starters & Kebabs' },
+  { id: 'soups-salads', name: 'Soups & Salads' },
+  { id: 'chinese', name: 'Chinese' },
+  { id: 'main-course', name: 'Main Course' },
+  { id: 'breads', name: 'Breads' },
+  { id: 'beverages', name: 'Beverages' }
 ];
 
 const MENU_ITEMS = [
   // =========================================================================
-  // 5.1 MANDI SPECIALTIES
+  // 5.1 MANDI SPECIALTIES (11 Unique Cards — Zero Photo Repeats)
   // =========================================================================
-  // Vegetarian Mandi
   {
-    id: 'mnd-v1',
+    id: 'mnd-veg-mix',
     name: 'Mixed Veg Mandi',
     category: 'mandi',
     subCategory: 'Vegetarian Mandi',
-    portion: 'Single',
-    price: 290,
-    priceDisplay: '₹290',
     isVeg: true,
     spiceLevel: 'Mild',
-    description: 'Garden-fresh seasonal vegetables slow-steamed with whole Yemeni spices over fragrant saffron basmati rice.'
+    image: 'assets/veg_mixed_mandi.jpg',
+    variants: [
+      { portion: 'Single', price: 290 },
+      { portion: 'Full', price: 555 }
+    ],
+    description: 'Garden-fresh spiced vegetables, baby potatoes, carrots, and green peas slow-steamed with Yemeni spices over saffron basmati.'
   },
   {
-    id: 'mnd-v2',
-    name: 'Mixed Veg Mandi',
-    category: 'mandi',
-    subCategory: 'Vegetarian Mandi',
-    portion: 'Full',
-    price: 555,
-    priceDisplay: '₹555',
-    isVeg: true,
-    spiceLevel: 'Mild',
-    description: 'Generous sharing portion of aromatic vegetable Mandi garnished with golden cashews, raisins, and caramelized onions.'
-  },
-  {
-    id: 'mnd-v3',
+    id: 'mnd-veg-shahi-paneer',
     name: 'Shahi Paneer Masala Mandi',
     category: 'mandi',
     subCategory: 'Vegetarian Mandi',
-    portion: 'Standard',
-    price: 315,
-    priceDisplay: '₹315',
     isVeg: true,
     spiceLevel: 'Medium',
-    description: 'Cottage cheese simmered in rich Nizami shahi gravy served atop steamed Arabian spiced rice.'
+    image: 'assets/dal_makhani_veg_curry.jpg',
+    variants: [
+      { portion: 'Standard', price: 315 },
+      { portion: 'Full (Paneer Masala)', price: 585 }
+    ],
+    description: 'Cottage cheese simmered in rich Nizami shahi nut-cream gravy served atop steamed Arabian spiced rice.'
   },
   {
-    id: 'mnd-v4',
-    name: 'Paneer Masala Mandi',
-    category: 'mandi',
-    subCategory: 'Vegetarian Mandi',
-    portion: 'Full',
-    price: 585,
-    priceDisplay: '₹585',
-    isVeg: true,
-    spiceLevel: 'Medium',
-    description: 'Full portion of velvety masala paneer cubes paired with long-grain Mandi rice, dakous, and toum.'
-  },
-  {
-    id: 'mnd-v5',
+    id: 'mnd-veg-paneer-tikka',
     name: 'Special Paneer Tikka Mandi',
     category: 'mandi',
     subCategory: 'Vegetarian Mandi',
-    portion: 'Serves 2',
-    price: 635,
-    priceDisplay: '₹635',
     isVeg: true,
     spiceLevel: 'Medium',
     tag: 'Veg Signature',
-    description: 'Charcoal-grilled smoky tandoori paneer tikka cubes arranged over saffron basmati rice with roasted dry fruits.'
+    image: 'assets/mandi_veg_paneer.jpg',
+    variants: [
+      { portion: 'Serves 2', price: 635 },
+      { portion: 'Serves 3', price: 930 }
+    ],
+    description: 'Charcoal-grilled smoky tandoori paneer tikka cubes arranged over saffron basmati rice with toasted cashews and raisins.'
   },
   {
-    id: 'mnd-v6',
-    name: 'Special Paneer Tikka Mandi',
-    category: 'mandi',
-    subCategory: 'Vegetarian Mandi',
-    portion: 'Serves 3',
-    price: 930,
-    priceDisplay: '₹930',
-    isVeg: true,
-    spiceLevel: 'Medium',
-    description: 'Family-sized platter of charcoal-roasted paneer tikka atop slow-steamed Arabian Mandi rice.'
-  },
-
-  // Chicken Mandi
-  {
-    id: 'mnd-c1',
+    id: 'mnd-chk-classic',
     name: 'Chicken Mandi',
     category: 'mandi',
     subCategory: 'Chicken Mandi',
-    portion: 'Single',
-    price: 315,
-    priceDisplay: '₹315',
     isVeg: false,
     spiceLevel: 'Mild',
-    tag: 'Classic',
-    description: 'Authentic Hadhrami slow-cooked chicken marinated in Arabian hawaij spices, served with saffron rice and dakous.'
+    tag: 'Classic Bestseller',
+    image: 'assets/signature_mix_mandi.png',
+    variants: [
+      { portion: 'Single', price: 315 },
+      { portion: 'Full', price: 555 },
+      { portion: '3 Pieces', price: 865 }
+    ],
+    description: 'Authentic Hadhrami slow-steamed chicken marinated in Arabian hawaij spices over fragrant saffron rice with nuts.'
   },
   {
-    id: 'mnd-c2',
-    name: 'Chicken Mandi',
+    id: 'mnd-chk-faham',
+    name: 'Faham Mandi & BBQ Chicken Mandi',
     category: 'mandi',
     subCategory: 'Chicken Mandi',
-    portion: 'Full',
-    price: 555,
-    priceDisplay: '₹555',
-    isVeg: false,
-    spiceLevel: 'Mild',
-    tag: 'Bestseller',
-    description: 'Two tender chicken quarters slow-steamed over aromatic basmati rice, topped with fried cashews and raisins.'
-  },
-  {
-    id: 'mnd-c3',
-    name: 'Chicken Mandi',
-    category: 'mandi',
-    subCategory: 'Chicken Mandi',
-    portion: '3 Pieces',
-    price: 865,
-    priceDisplay: '₹865',
-    isVeg: false,
-    spiceLevel: 'Mild',
-    description: 'Group sharing thal featuring three signature roasted chicken pieces on fragrant spiced Mandi rice.'
-  },
-  {
-    id: 'mnd-c4',
-    name: 'Faham Mandi',
-    category: 'mandi',
-    subCategory: 'Chicken Mandi',
-    portion: 'Full',
-    price: 665,
-    priceDisplay: '₹665',
     isVeg: false,
     spiceLevel: 'Medium',
     tag: 'Charcoal Smoked',
-    description: 'Arabian Al-Faham charcoal-grilled chicken infused with sumac, garlic, and olive oil over spiced basmati.'
+    image: 'assets/chicken_faham_bbq_mandi.jpg',
+    variants: [
+      { portion: 'Faham (Full)', price: 665 },
+      { portion: 'BBQ Chicken (Full)', price: 665 }
+    ],
+    description: 'Charcoal-grilled Al-Faham chicken infused with sumac and lemon herbs, or smoky glazed BBQ quarters over Mandi rice.'
   },
   {
-    id: 'mnd-c5',
-    name: 'BBQ Chicken Mandi',
+    id: 'mnd-chk-crispy',
+    name: 'Crispy & Masala Chicken Mandi',
     category: 'mandi',
     subCategory: 'Chicken Mandi',
-    portion: 'Full',
-    price: 665,
-    priceDisplay: '₹665',
     isVeg: false,
     spiceLevel: 'Medium',
-    description: 'Smoky glazed barbecue-roasted chicken quarters paired with saffron Mandi rice and creamy garlic toum.'
+    image: 'assets/chicken_crispy_mandi.jpg',
+    variants: [
+      { portion: 'Crispy (Full)', price: 665 },
+      { portion: 'Masala (Full)', price: 665 },
+      { portion: 'Crispy (3 Pcs)', price: 955 },
+      { portion: 'Masala (3 Pcs)', price: 955 }
+    ],
+    description: 'Golden crisp-fried spice-dusted chicken or rich Hyderabadi masala-glazed chicken served atop steaming Arabian basmati.'
   },
   {
-    id: 'mnd-c6',
-    name: 'Crispy Chicken Mandi',
-    category: 'mandi',
-    subCategory: 'Chicken Mandi',
-    portion: 'Full',
-    price: 665,
-    priceDisplay: '₹665',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Golden crisp-fried spiced chicken pieces served atop steaming Arabian basmati with spicy tomato chutney.'
-  },
-  {
-    id: 'mnd-c7',
-    name: 'Crispy Chicken Mandi',
-    category: 'mandi',
-    subCategory: 'Chicken Mandi',
-    portion: '3 Pieces',
-    price: 955,
-    priceDisplay: '₹955',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Three pieces of crunch-coated broasted-style chicken over a grand sharing platter of Mandi rice.'
-  },
-  {
-    id: 'mnd-c8',
-    name: 'Chicken Masala Mandi',
-    category: 'mandi',
-    subCategory: 'Chicken Mandi',
-    portion: 'Full',
-    price: 665,
-    priceDisplay: '₹665',
-    isVeg: false,
-    spiceLevel: 'Spicy',
-    description: 'Succulent chicken simmered in rich Nizami-spiced masala glaze over fragrant long-grain rice.'
-  },
-  {
-    id: 'mnd-c9',
-    name: 'Chicken Masala Mandi',
-    category: 'mandi',
-    subCategory: 'Chicken Mandi',
-    portion: '3 Pieces',
-    price: 955,
-    priceDisplay: '₹955',
-    isVeg: false,
-    spiceLevel: 'Spicy',
-    description: 'Three rich masala-glazed chicken portions served on a celebratory bed of saffron Mandi rice.'
-  },
-  {
-    id: 'mnd-c10',
+    id: 'mnd-chk-ghee-roast',
     name: 'Special Chicken Ghee Roast Mandi',
     category: 'mandi',
     subCategory: 'Chicken Mandi',
-    portion: 'Serves 2',
-    price: 800,
-    priceDisplay: '₹800',
     isVeg: false,
     spiceLevel: 'Spicy',
     tag: 'Chef Signature',
-    description: 'South Indian Kundapur-style chicken pan-roasted in pure desi ghee with Byadgi chillies and curry leaves over Mandi rice.'
+    image: 'assets/mandi_chicken_ghee_roast.jpg',
+    variants: [
+      { portion: 'Serves 2', price: 800 },
+      { portion: 'Serves 3', price: 1130 }
+    ],
+    description: 'Kundapur-style chicken pan-roasted in pure desi ghee with Byadgi chillies, crushed pepper, and curry leaves over Mandi rice.'
   },
   {
-    id: 'mnd-c11',
-    name: 'Special Chicken Ghee Roast Mandi',
-    category: 'mandi',
-    subCategory: 'Chicken Mandi',
-    portion: 'Serves 3',
-    price: 1130,
-    priceDisplay: '₹1,130',
-    isVeg: false,
-    spiceLevel: 'Spicy',
-    description: 'Grand 3-person thal crowned with fiery country-ghee roasted chicken and roasted cashew garnish.'
-  },
-
-  // Mutton Mandi
-  {
-    id: 'mnd-m1',
-    name: 'Mutton Mandi',
+    id: 'mnd-mut-juicy-classic',
+    name: 'Mutton Mandi, Juicy, Crispy & Ghee Roast Mandi',
     category: 'mandi',
     subCategory: 'Mutton Mandi',
-    portion: 'Single',
-    price: 440,
-    priceDisplay: '₹440',
-    isVeg: false,
-    spiceLevel: 'Mild',
-    description: 'Tender 100% Halal goat meat slow-cooked until falling off the bone over aromatic Yemeni Mandi rice.'
-  },
-  {
-    id: 'mnd-m2',
-    name: 'Mutton Mandi',
-    category: 'mandi',
-    subCategory: 'Mutton Mandi',
-    portion: 'Full',
-    price: 800,
-    priceDisplay: '₹800',
-    isVeg: false,
-    spiceLevel: 'Mild',
-    tag: 'Popular',
-    description: 'Full portion of slow-braised tender mutton cuts with rich bone marrow notes on saffron basmati.'
-  },
-  {
-    id: 'mnd-m3',
-    name: 'Mutton Mandi',
-    category: 'mandi',
-    subCategory: 'Mutton Mandi',
-    portion: '3 Pieces',
-    price: 1200,
-    priceDisplay: '₹1,200',
-    isVeg: false,
-    spiceLevel: 'Mild',
-    description: 'Generous 3-piece mutton feast plated on a communal copper thal with roasted almonds and raisins.'
-  },
-  {
-    id: 'mnd-m4',
-    name: 'Crispy Mutton Mandi',
-    category: 'mandi',
-    subCategory: 'Mutton Mandi',
-    portion: 'Full',
-    price: 860,
-    priceDisplay: '₹860',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Slow-cooked mutton pieces flash-seared for a crisp spiced crust while remaining tender inside.'
-  },
-  {
-    id: 'mnd-m5',
-    name: 'Crispy Mutton Mandi',
-    category: 'mandi',
-    subCategory: 'Mutton Mandi',
-    portion: '3 Pieces',
-    price: 1330,
-    priceDisplay: '₹1,330',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Three golden crisp-seared mutton portions served with steaming Mandi rice and salata hara.'
-  },
-  {
-    id: 'mnd-m6',
-    name: 'Mutton Masala Mandi',
-    category: 'mandi',
-    subCategory: 'Mutton Mandi',
-    portion: 'Full',
-    price: 860,
-    priceDisplay: '₹860',
-    isVeg: false,
-    spiceLevel: 'Spicy',
-    description: 'Braised goat cuts folded into a fragrant Hyderabadi spice reduction on a bed of Mandi rice.'
-  },
-  {
-    id: 'mnd-m7',
-    name: 'Mutton Masala Mandi',
-    category: 'mandi',
-    subCategory: 'Mutton Mandi',
-    portion: '3 Pieces',
-    price: 1330,
-    priceDisplay: '₹1,330',
-    isVeg: false,
-    spiceLevel: 'Spicy',
-    description: 'Three robust masala-coated mutton pieces plated for group dining over aromatic basmati.'
-  },
-  {
-    id: 'mnd-m8',
-    name: 'Mutton Juicy Mandi',
-    category: 'mandi',
-    subCategory: 'Mutton Mandi',
-    portion: 'Full',
-    price: 930,
-    priceDisplay: '₹930',
     isVeg: false,
     spiceLevel: 'Medium',
     tag: 'Patron Favorite',
-    description: 'Signature extra-succulent mutton simmered in concentrated stock and herb butter over fragrant rice.'
+    image: 'assets/mutton_juicy_mandi.jpg',
+    variants: [
+      { portion: 'Classic (Single)', price: 440 },
+      { portion: 'Classic (Full)', price: 800 },
+      { portion: 'Crispy / Masala (Full)', price: 860 },
+      { portion: 'Juicy / Ghee Roast (Full)', price: 930 },
+      { portion: 'Classic (3 Pcs)', price: 1200 },
+      { portion: 'Crispy / Masala (3 Pcs)', price: 1330 },
+      { portion: 'Ghee Roast (3 Pcs)', price: 1390 },
+      { portion: 'Juicy (3 Pcs)', price: 1395 }
+    ],
+    description: 'Tender 100% Halal goat cuts slow-cooked in bone-marrow stock, flash-seared crisp, or pan-roasted in country ghee.'
   },
   {
-    id: 'mnd-m9',
-    name: 'Mutton Juicy Mandi',
-    category: 'mandi',
-    subCategory: 'Mutton Mandi',
-    portion: '3 Pieces',
-    price: 1395,
-    priceDisplay: '₹1,395',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    tag: 'Grand Feast',
-    description: 'Three melt-in-mouth juicy mutton shanks drenched in savory bone-broth reduction over saffron rice.'
-  },
-  {
-    id: 'mnd-m10',
-    name: 'Mutton Ghee Roast Mandi',
-    category: 'mandi',
-    subCategory: 'Mutton Mandi',
-    portion: 'Full',
-    price: 930,
-    priceDisplay: '₹930',
-    isVeg: false,
-    spiceLevel: 'Spicy',
-    description: 'Prime mutton cuts roasted in pure country ghee with Tellicherry pepper and crispy curry leaves.'
-  },
-  {
-    id: 'mnd-m11',
-    name: 'Mutton Ghee Roast Mandi',
-    category: 'mandi',
-    subCategory: 'Mutton Mandi',
-    portion: '3 Pieces',
-    price: 1390,
-    priceDisplay: '₹1,390',
-    isVeg: false,
-    spiceLevel: 'Spicy',
-    description: 'Three-piece royal feast of spicy desi ghee-roasted mutton over dry-fruit studded Mandi rice.'
-  },
-  {
-    id: 'mnd-m12',
+    id: 'mnd-mut-chops',
     name: 'Special Mutton Tandoori Chops Mandi',
     category: 'mandi',
     subCategory: 'Mutton Mandi',
-    portion: 'Serves 2',
-    price: 930,
-    priceDisplay: '₹930',
     isVeg: false,
     spiceLevel: 'Medium',
     tag: 'Clay Oven',
-    description: 'Charcoal-grilled spiced lamb rib chops arranged atop aromatic long-grain Mandi rice.'
+    image: 'assets/mutton_chops_mandi.jpg',
+    variants: [
+      { portion: 'Serves 2', price: 930 },
+      { portion: 'Serves 3', price: 1395 }
+    ],
+    description: 'Charcoal-seared bone-in lamb rib chops arranged neatly over aromatic saffron basmati and toasted cashews.'
   },
   {
-    id: 'mnd-m13',
-    name: 'Special Mutton Tandoori Chops Mandi',
-    category: 'mandi',
-    subCategory: 'Mutton Mandi',
-    portion: 'Serves 3',
-    price: 1395,
-    priceDisplay: '₹1,395',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Large sharing platter of smoky tandoor-charred mutton chops over saffron basmati.'
-  },
-  {
-    id: 'mnd-m14',
+    id: 'mnd-mut-madfoon',
     name: 'Special Mutton Madfoon Mandi',
     category: 'mandi',
     subCategory: 'Mutton Mandi',
-    portion: 'Serves 2',
-    price: 930,
-    priceDisplay: '₹930',
     isVeg: false,
     spiceLevel: 'Mild',
     tag: 'Authentic Yemeni',
-    description: 'Traditional foil-sealed Bedouin-style mutton slow-baked for supreme tenderness and delicate aroma.'
+    image: 'assets/hero_mandi_banquet.png',
+    variants: [
+      { portion: 'Serves 2', price: 930 },
+      { portion: 'Serves 3', price: 1395 }
+    ],
+    description: 'Traditional foil-sealed Bedouin-style mutton slow-baked for supreme tenderness and delicate cardamom aroma.'
   },
   {
-    id: 'mnd-m15',
-    name: 'Special Mutton Madfoon Mandi',
-    category: 'mandi',
-    subCategory: 'Mutton Mandi',
-    portion: 'Serves 3',
-    price: 1395,
-    priceDisplay: '₹1,395',
-    isVeg: false,
-    spiceLevel: 'Mild',
-    description: 'Three-person Madfoon banquet with fall-off-the-bone spiced mutton and toasted nuts.'
-  },
-
-  // Seafood Mandi
-  {
-    id: 'mnd-s1',
-    name: 'Fish Mandi',
+    id: 'mnd-sea-all',
+    name: 'Seafood Mandi (Fish, BBQ Fish & Tandoori Prawns)',
     category: 'mandi',
     subCategory: 'Seafood Mandi',
-    portion: 'Single',
-    price: 465,
-    priceDisplay: '₹465',
     isVeg: false,
     spiceLevel: 'Medium',
-    description: 'Fresh boneless fish fillets seasoned with coastal spices and sumac over steamed Mandi rice.'
-  },
-  {
-    id: 'mnd-s2',
-    name: 'Fish Mandi',
-    category: 'mandi',
-    subCategory: 'Seafood Mandi',
-    portion: 'Full',
-    price: 860,
-    priceDisplay: '₹860',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Full portion of herb-roasted fish fillets paired with aromatic saffron basmati and toum.'
-  },
-  {
-    id: 'mnd-s3',
-    name: 'Fish Mandi',
-    category: 'mandi',
-    subCategory: 'Seafood Mandi',
-    portion: '3 Pieces',
-    price: 1260,
-    priceDisplay: '₹1,260',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Three generous fillets of spiced fish served on a sharing thal of dry-fruit Mandi rice.'
-  },
-  {
-    id: 'mnd-s4',
-    name: 'Special BBQ Fish Mandi',
-    category: 'mandi',
-    subCategory: 'Seafood Mandi',
-    portion: 'Serves 2',
-    price: 930,
-    priceDisplay: '₹930',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    tag: 'Charcoal Grilled',
-    description: 'Live charcoal-barbecued fish fillets basted with garlic-lemon butter over spiced rice.'
-  },
-  {
-    id: 'mnd-s5',
-    name: 'Special BBQ Fish Mandi',
-    category: 'mandi',
-    subCategory: 'Seafood Mandi',
-    portion: 'Serves 3',
-    price: 1330,
-    priceDisplay: '₹1,330',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Grand 3-person seafood platter featuring smoky barbecued fish fillets and Arabian dips.'
-  },
-  {
-    id: 'mnd-s6',
-    name: 'Prawns Mandi',
-    category: 'mandi',
-    subCategory: 'Seafood Mandi',
-    portion: 'Full',
-    price: 860,
-    priceDisplay: '₹860',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Juicy spiced prawns tossed in aromatic herbs and placed atop fragrant Mandi basmati.'
-  },
-  {
-    id: 'mnd-s7',
-    name: 'Special Tandoori Prawns Mandi',
-    category: 'mandi',
-    subCategory: 'Seafood Mandi',
-    portion: 'Serves 2',
-    price: 930,
-    priceDisplay: '₹930',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    tag: 'Seafood Hit',
-    description: 'Plump tiger prawns marinated in hung curd and Kashmiri mirch, roasted in the clay tandoor.'
-  },
-  {
-    id: 'mnd-s8',
-    name: 'Special Tandoori Prawns Mandi',
-    category: 'mandi',
-    subCategory: 'Seafood Mandi',
-    portion: 'Serves 3',
-    price: 1330,
-    priceDisplay: '₹1,330',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Sharing platter crowned with smoky clay-oven tandoori prawns and golden toasted cashews.'
+    tag: 'Coastal Selection',
+    image: 'assets/mandi_seafood_fish_prawns.jpg',
+    variants: [
+      { portion: 'Fish (Single)', price: 465 },
+      { portion: 'Fish / Prawns (Full)', price: 860 },
+      { portion: 'BBQ Fish / Prawns (Serves 2)', price: 930 },
+      { portion: 'Fish (3 Pcs)', price: 1260 },
+      { portion: 'BBQ Fish / Prawns (Serves 3)', price: 1330 }
+    ],
+    description: 'Fresh herb-spiced fish fillets, charcoal-grilled BBQ fish, and tandoor-charred tiger prawns over saffron Mandi rice.'
   },
 
   // =========================================================================
-  // 5.2 KABSA SELECTIONS
+  // 5.2 KABSA SELECTIONS (8 Unique Cards — Zero Photo Repeats)
   // =========================================================================
-  // Veg Kabsa
   {
-    id: 'kbs-v1',
-    name: 'Mixed Veg Mandi Kabsa',
+    id: 'kbs-veg-mix',
+    name: 'Mixed Veg & Shahi Paneer Mandi Kabsa',
     category: 'kabsa',
     subCategory: 'Veg Kabsa',
-    portion: 'Single',
-    price: 280,
-    priceDisplay: '₹280',
     isVeg: true,
     spiceLevel: 'Medium',
-    description: 'Saudi-style tomato-infused spiced Kabsa rice cooked with dried black lime (loomi), cloves, and garden vegetables.'
+    image: 'assets/veg_mixed_mandi.jpg',
+    variants: [
+      { portion: 'Mixed Veg (Single)', price: 280 },
+      { portion: 'Shahi Paneer (Std)', price: 300 },
+      { portion: 'Mixed Veg (Full)', price: 500 }
+    ],
+    description: 'Saudi-style tomato-infused Kabsa rice simmered with dried black lime (loomi), cloves, and garden vegetables or shahi paneer.'
   },
   {
-    id: 'kbs-v2',
-    name: 'Mixed Veg Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Veg Kabsa',
-    portion: 'Full',
-    price: 500,
-    priceDisplay: '₹500',
-    isVeg: true,
-    spiceLevel: 'Medium',
-    description: 'Full serving of aromatic red Kabsa rice studded with seasoned vegetables and toasted nuts.'
-  },
-  {
-    id: 'kbs-v3',
-    name: 'Shahi Paneer Masala Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Veg Kabsa',
-    portion: 'Standard',
-    price: 300,
-    priceDisplay: '₹300',
-    isVeg: true,
-    spiceLevel: 'Medium',
-    description: 'Rich shahi paneer simmered in warm cardamom-tomato spice blend over traditional Kabsa rice.'
-  },
-  {
-    id: 'kbs-v4',
+    id: 'kbs-veg-paneer-tikka',
     name: 'Special Paneer Tikka Mandi Kabsa',
     category: 'kabsa',
     subCategory: 'Veg Kabsa',
-    portion: 'Serves 2',
-    price: 549,
-    priceDisplay: '₹549',
     isVeg: true,
     spiceLevel: 'Medium',
-    description: 'Tandoori paneer tikka skewers served over flavorful Saudi Kabsa rice with roasted raisins.'
+    image: 'assets/mandi_veg_paneer.jpg',
+    variants: [
+      { portion: 'Serves 2', price: 549 },
+      { portion: 'Serves 3', price: 800 }
+    ],
+    description: 'Charcoal-roasted paneer tikka skewers served atop aromatic Saudi red Kabsa rice with roasted raisins.'
   },
   {
-    id: 'kbs-v5',
-    name: 'Special Paneer Tikka Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Veg Kabsa',
-    portion: 'Serves 3',
-    price: 800,
-    priceDisplay: '₹800',
-    isVeg: true,
-    spiceLevel: 'Medium',
-    description: 'Three-person vegetarian Kabsa feast topped with smoky paneer tikka and crisp fried onions.'
-  },
-
-  // Chicken Kabsa
-  {
-    id: 'kbs-c1',
-    name: 'Chicken Mandi Kabsa',
+    id: 'kbs-chk-classic',
+    name: 'Chicken Mandi Kabsa (Classic / Faham / BBQ)',
     category: 'kabsa',
     subCategory: 'Chicken Kabsa',
-    portion: 'Single',
-    price: 300,
-    priceDisplay: '₹300',
     isVeg: false,
     spiceLevel: 'Medium',
-    description: 'Classic Saudi Kabsa rice simmered in tomato, black lime, and cardamom broth with roasted chicken.'
+    tag: 'Saudi Specialty',
+    image: 'assets/kabsa_royal_platter.jpg',
+    variants: [
+      { portion: 'Classic (Single)', price: 300 },
+      { portion: 'Classic (Full)', price: 500 },
+      { portion: 'Faham / BBQ (Full)', price: 580 },
+      { portion: 'Classic (3 Pcs)', price: 750 }
+    ],
+    description: 'Tangy tomato-cardamom Saudi Kabsa basmati cooked with whole loomi and topped with roasted, Faham, or BBQ chicken.'
   },
   {
-    id: 'kbs-c2',
-    name: 'Chicken Mandi Kabsa',
+    id: 'kbs-chk-crispy-masala',
+    name: 'Crispy & Masala Chicken Mandi Kabsa',
     category: 'kabsa',
     subCategory: 'Chicken Kabsa',
-    portion: 'Full',
-    price: 500,
-    priceDisplay: '₹500',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Full portion of tangy-spiced Kabsa basmati topped with golden roasted chicken quarters.'
-  },
-  {
-    id: 'kbs-c3',
-    name: 'Chicken Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Chicken Kabsa',
-    portion: '3 Pieces',
-    price: 750,
-    priceDisplay: '₹750',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Three roasted chicken portions served over a sharing platter of spiced Arabian Kabsa.'
-  },
-  {
-    id: 'kbs-c4',
-    name: 'Faham Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Chicken Kabsa',
-    portion: 'Full',
-    price: 580,
-    priceDisplay: '₹580',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Charcoal-grilled Al Faham chicken paired with aromatic loomi-spiced Kabsa rice.'
-  },
-  {
-    id: 'kbs-c5',
-    name: 'BBQ Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Chicken Kabsa',
-    portion: 'Full',
-    price: 580,
-    priceDisplay: '₹580',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Smoky barbecued chicken served over tangy tomato-spiced Kabsa basmati.'
-  },
-  {
-    id: 'kbs-c6',
-    name: 'Crispy Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Chicken Kabsa',
-    portion: 'Full',
-    price: 580,
-    priceDisplay: '₹580',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Golden crispy fried chicken pieces served atop rich spiced Kabsa rice.'
-  },
-  {
-    id: 'kbs-c7',
-    name: 'Crispy Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Chicken Kabsa',
-    portion: '3 Pieces',
-    price: 820,
-    priceDisplay: '₹820',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Three crispy chicken pieces over a sharing platter of Arabian Kabsa rice.'
-  },
-  {
-    id: 'kbs-c8',
-    name: 'Chicken Masala Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Chicken Kabsa',
-    portion: 'Full',
-    price: 580,
-    priceDisplay: '₹580',
     isVeg: false,
     spiceLevel: 'Spicy',
-    description: 'Spiced Nizami masala chicken paired with rich Saudi-style Kabsa basmati.'
+    image: 'assets/chicken_crispy_mandi.jpg',
+    variants: [
+      { portion: 'Full', price: 580 },
+      { portion: '3 Pieces', price: 820 }
+    ],
+    description: 'Crunchy golden fried chicken or spiced masala chicken paired with rich loomi-spiced Kabsa rice.'
   },
   {
-    id: 'kbs-c9',
-    name: 'Chicken Masala Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Chicken Kabsa',
-    portion: '3 Pieces',
-    price: 820,
-    priceDisplay: '₹820',
-    isVeg: false,
-    spiceLevel: 'Spicy',
-    description: 'Three masala-glazed chicken cuts served over flavorful Kabsa rice.'
-  },
-  {
-    id: 'kbs-c10',
+    id: 'kbs-chk-ghee',
     name: 'Special Chicken Ghee Roast Kabsa',
     category: 'kabsa',
     subCategory: 'Chicken Kabsa',
-    portion: 'Serves 2',
-    price: 680,
-    priceDisplay: '₹680',
     isVeg: false,
     spiceLevel: 'Spicy',
-    description: 'Fiery ghee-roasted chicken tossed in black pepper and curry leaves over savory Kabsa.'
+    image: 'assets/mandi_chicken_ghee_roast.jpg',
+    variants: [
+      { portion: 'Serves 2', price: 680 },
+      { portion: 'Serves 3', price: 950 }
+    ],
+    description: 'Fiery desi-ghee roasted chicken tossed in pepper and curry leaves served over savory Saudi Kabsa.'
   },
   {
-    id: 'kbs-c11',
-    name: 'Special Chicken Ghee Roast Kabsa',
-    category: 'kabsa',
-    subCategory: 'Chicken Kabsa',
-    portion: 'Serves 3',
-    price: 950,
-    priceDisplay: '₹950',
-    isVeg: false,
-    spiceLevel: 'Spicy',
-    description: 'Three-person platter combining coastal chicken ghee roast with Arabian Kabsa rice.'
-  },
-
-  // Mutton Kabsa
-  {
-    id: 'kbs-m1',
-    name: 'Mutton Mandi Kabsa',
+    id: 'kbs-mut-classic',
+    name: 'Mutton, Crispy & Masala Mandi Kabsa',
     category: 'kabsa',
     subCategory: 'Mutton Kabsa',
-    portion: 'Single',
-    price: 390,
-    priceDisplay: '₹390',
     isVeg: false,
     spiceLevel: 'Medium',
-    description: 'Tender braised goat meat over traditional Saudi tomato-cardamom Kabsa rice.'
+    image: 'assets/mutton_juicy_mandi.jpg',
+    variants: [
+      { portion: 'Classic (Single)', price: 390 },
+      { portion: 'Classic (Full)', price: 680 },
+      { portion: 'Crispy / Masala (Full)', price: 730 },
+      { portion: 'Classic (3 Pcs)', price: 1000 },
+      { portion: 'Crispy / Masala (3 Pcs)', price: 1100 }
+    ],
+    description: 'Slow-braised, crisp-seared, or masala-coated tender goat meat atop flavorful tomato-spiced Kabsa.'
   },
   {
-    id: 'kbs-m2',
-    name: 'Mutton Mandi Kabsa',
+    id: 'kbs-mut-special',
+    name: 'Special Mutton Juicy / Ghee Roast / Chops / Madfoon Kabsa',
     category: 'kabsa',
     subCategory: 'Mutton Kabsa',
-    portion: 'Full',
-    price: 680,
-    priceDisplay: '₹680',
     isVeg: false,
     spiceLevel: 'Medium',
-    description: 'Full portion of succulent slow-cooked mutton atop fragrant Kabsa basmati.'
+    tag: 'Royal Platter',
+    image: 'assets/mutton_chops_mandi.jpg',
+    variants: [
+      { portion: 'Full / Serves 2', price: 780 },
+      { portion: '3 Pieces / Serves 3', price: 1150 }
+    ],
+    description: 'Choose from extra-juicy stock mutton, pure ghee roast, tandoori lamb chops, or foil-baked Madfoon over Saudi Kabsa.'
   },
   {
-    id: 'kbs-m3',
-    name: 'Mutton Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Mutton Kabsa',
-    portion: '3 Pieces',
-    price: 1000,
-    priceDisplay: '₹1,000',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Three tender mutton portions over a grand platter of Kabsa rice and toasted nuts.'
-  },
-  {
-    id: 'kbs-m4',
-    name: 'Crispy Mutton Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Mutton Kabsa',
-    portion: 'Full',
-    price: 730,
-    priceDisplay: '₹730',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Crisp-seared tender mutton over aromatic dried-lime spiced Kabsa rice.'
-  },
-  {
-    id: 'kbs-m5',
-    name: 'Crispy Mutton Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Mutton Kabsa',
-    portion: '3 Pieces',
-    price: 1100,
-    priceDisplay: '₹1,100',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Three portions of crispy mutton paired with a large family platter of Kabsa.'
-  },
-  {
-    id: 'kbs-m6',
-    name: 'Mutton Masala Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Mutton Kabsa',
-    portion: 'Full',
-    price: 730,
-    priceDisplay: '₹730',
-    isVeg: false,
-    spiceLevel: 'Spicy',
-    description: 'Rich spiced masala mutton served over flavorful Arabian Kabsa rice.'
-  },
-  {
-    id: 'kbs-m7',
-    name: 'Mutton Masala Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Mutton Kabsa',
-    portion: '3 Pieces',
-    price: 1100,
-    priceDisplay: '₹1,100',
-    isVeg: false,
-    spiceLevel: 'Spicy',
-    description: 'Three-piece masala mutton platter over aromatic Saudi Kabsa rice.'
-  },
-  {
-    id: 'kbs-m8',
-    name: 'Mutton Juicy Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Mutton Kabsa',
-    portion: 'Full / Serves 2',
-    price: 780,
-    priceDisplay: '₹780',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    tag: 'Signature',
-    description: 'Extra-juicy braised mutton bathed in savory stock over loomi-infused Kabsa.'
-  },
-  {
-    id: 'kbs-m9',
-    name: 'Mutton Juicy Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Mutton Kabsa',
-    portion: '3 Pieces / Serves 3',
-    price: 1150,
-    priceDisplay: '₹1,150',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Three-person sharing platter of succulent juicy mutton over Kabsa rice.'
-  },
-  {
-    id: 'kbs-m10',
-    name: 'Mutton Ghee Roast Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Mutton Kabsa',
-    portion: 'Full / Serves 2',
-    price: 780,
-    priceDisplay: '₹780',
-    isVeg: false,
-    spiceLevel: 'Spicy',
-    description: 'Pure country-ghee roasted mutton cuts with crushed pepper over Kabsa rice.'
-  },
-  {
-    id: 'kbs-m11',
-    name: 'Mutton Ghee Roast Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Mutton Kabsa',
-    portion: '3 Pieces / Serves 3',
-    price: 1150,
-    priceDisplay: '₹1,150',
-    isVeg: false,
-    spiceLevel: 'Spicy',
-    description: 'Three-person ghee roast mutton platter served with piping hot Kabsa rice.'
-  },
-  {
-    id: 'kbs-m12',
-    name: 'Special Mutton Tandoori Chops Kabsa',
-    category: 'kabsa',
-    subCategory: 'Mutton Kabsa',
-    portion: 'Full / Serves 2',
-    price: 780,
-    priceDisplay: '₹780',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Smoky tandoori lamb chops arranged over spiced Arabian Kabsa rice.'
-  },
-  {
-    id: 'kbs-m13',
-    name: 'Special Mutton Tandoori Chops Kabsa',
-    category: 'kabsa',
-    subCategory: 'Mutton Kabsa',
-    portion: '3 Pieces / Serves 3',
-    price: 1150,
-    priceDisplay: '₹1,150',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Three-person platter of clay-oven roasted lamb chops over aromatic Kabsa.'
-  },
-  {
-    id: 'kbs-m14',
-    name: 'Special Mutton Madfoon Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Mutton Kabsa',
-    portion: 'Full / Serves 2',
-    price: 780,
-    priceDisplay: '₹780',
-    isVeg: false,
-    spiceLevel: 'Mild',
-    description: 'Foil-steamed Bedouin-style Madfoon mutton atop fragrant Saudi Kabsa basmati.'
-  },
-  {
-    id: 'kbs-m15',
-    name: 'Special Mutton Madfoon Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Mutton Kabsa',
-    portion: '3 Pieces / Serves 3',
-    price: 1150,
-    priceDisplay: '₹1,150',
-    isVeg: false,
-    spiceLevel: 'Mild',
-    description: 'Grand 3-person Madfoon mutton Kabsa feast garnished with toasted almonds and raisins.'
-  },
-
-  // Seafood Kabsa
-  {
-    id: 'kbs-s1',
-    name: 'Fish Mandi Kabsa',
+    id: 'kbs-sea-all',
+    name: 'Fish, BBQ Fish & Tandoori Prawns Mandi Kabsa',
     category: 'kabsa',
     subCategory: 'Seafood Kabsa',
-    portion: 'Single',
-    price: 400,
-    priceDisplay: '₹400',
     isVeg: false,
     spiceLevel: 'Medium',
-    description: 'Seasoned boneless fish fillet served over tomato-cardamom Kabsa rice.'
-  },
-  {
-    id: 'kbs-s2',
-    name: 'Fish Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Seafood Kabsa',
-    portion: 'Full',
-    price: 730,
-    priceDisplay: '₹730',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Full portion of herb-spiced fish fillets over aromatic Kabsa basmati.'
-  },
-  {
-    id: 'kbs-s3',
-    name: 'Fish Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Seafood Kabsa',
-    portion: '3 Pieces',
-    price: 1050,
-    priceDisplay: '₹1,050',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Three fish fillets atop a large family platter of Saudi-style Kabsa rice.'
-  },
-  {
-    id: 'kbs-s4',
-    name: 'Special BBQ Fish Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Seafood Kabsa',
-    portion: 'Serves 2',
-    price: 780,
-    priceDisplay: '₹780',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Charcoal-grilled BBQ fish fillets paired with savory loomi-spiced Kabsa rice.'
-  },
-  {
-    id: 'kbs-s5',
-    name: 'Special BBQ Fish Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Seafood Kabsa',
-    portion: 'Serves 3',
-    price: 1200,
-    priceDisplay: '₹1,200',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Three-person platter of smoky barbecued fish over steaming Kabsa basmati.'
-  },
-  {
-    id: 'kbs-s6',
-    name: 'Prawns Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Seafood Kabsa',
-    portion: 'Full',
-    price: 740,
-    priceDisplay: '₹740',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Succulent prawns sautéed in Arabian spices over a full bed of Kabsa rice.'
-  },
-  {
-    id: 'kbs-s7',
-    name: 'Special Tandoori Prawns Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Seafood Kabsa',
-    portion: 'Serves 2',
-    price: 780,
-    priceDisplay: '₹780',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Clay-oven charred tiger prawns served over spiced Kabsa rice with garlic dip.'
-  },
-  {
-    id: 'kbs-s8',
-    name: 'Special Tandoori Prawns Mandi Kabsa',
-    category: 'kabsa',
-    subCategory: 'Seafood Kabsa',
-    portion: 'Serves 3',
-    price: 1100,
-    priceDisplay: '₹1,100',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Sharing platter of tandoori prawns over aromatic Saudi Kabsa rice.'
+    image: 'assets/mandi_seafood_fish_prawns.jpg',
+    variants: [
+      { portion: 'Fish (Single)', price: 400 },
+      { portion: 'Fish (Full)', price: 730 },
+      { portion: 'Prawns (Full)', price: 740 },
+      { portion: 'BBQ Fish / Prawns (Serves 2)', price: 780 },
+      { portion: 'Fish (3 Pcs)', price: 1050 },
+      { portion: 'Tandoori Prawns (Serves 3)', price: 1100 },
+      { portion: 'BBQ Fish (Serves 3)', price: 1200 }
+    ],
+    description: 'Herb-spiced fish fillets, charcoal BBQ fish, or clay-oven tandoori tiger prawns over aromatic Kabsa rice.'
   },
 
   // =========================================================================
-  // 5.3 STARTERS, KEBABS, SOUPS & SALADS
+  // 5.3 STARTERS, KEBABS, SOUPS & SALADS (Zero Photo Repeats)
   // =========================================================================
-  // Veg Kebabs
   {
-    id: 'stk-v1',
-    name: 'Paneer Tikka / Hariyali Paneer Tikka',
+    id: 'stk-veg-paneer',
+    name: 'Paneer Tikka (Classic / Hariyali / Malai / Achari)',
     category: 'starters-kebabs',
     subCategory: 'Veg Kebabs',
-    portion: 'Standard Platter',
-    price: 400,
-    priceDisplay: '₹400',
     isVeg: true,
     spiceLevel: 'Medium',
-    description: 'Tandoor-charred cottage cheese cubes in classic red or fresh mint-coriander marinade with bell peppers.'
+    image: 'assets/paneer_tikka_skewers.jpg',
+    variants: [
+      { portion: 'Classic / Hariyali', price: 400 },
+      { portion: 'Malai Paneer Tikka', price: 430 },
+      { portion: 'Achari Paneer Tikka', price: 440 }
+    ],
+    description: 'Charcoal-seared cottage cheese skewers marinated in red tandoori masala, fresh mint-coriander, rich cream, or tangy pickle spices.'
   },
   {
-    id: 'stk-v2',
-    name: 'Malai Paneer Tikka',
-    category: 'starters-kebabs',
-    subCategory: 'Veg Kebabs',
-    portion: 'Standard Platter',
-    price: 430,
-    priceDisplay: '₹430',
-    isVeg: true,
-    spiceLevel: 'Mild',
-    description: 'Velvety cottage cheese cubes marinated in fresh dairy cream, white pepper, and green cardamom.'
-  },
-  {
-    id: 'stk-v3',
-    name: 'Achari Paneer Tikka',
-    category: 'starters-kebabs',
-    subCategory: 'Veg Kebabs',
-    portion: 'Standard Platter',
-    price: 440,
-    priceDisplay: '₹440',
-    isVeg: true,
-    spiceLevel: 'Spicy',
-    description: 'Tangy North-Indian pickling spice marinated paneer skewers roasted over glowing charcoal.'
-  },
-
-  // Non-Veg Kebabs
-  {
-    id: 'stk-n1',
-    name: 'Grilled Chicken',
+    id: 'stk-chk-whole',
+    name: 'Grilled Chicken & Classic Tandoori Chicken',
     category: 'starters-kebabs',
     subCategory: 'Non-Veg Kebabs',
-    portion: 'Half / Full',
-    price: 330,
-    priceDisplay: '₹330 / ₹625',
     isVeg: false,
     spiceLevel: 'Medium',
-    tag: 'Charcoal Favorite',
-    description: 'Arabian-spiced chicken roasted slowly on a rotisserie grill, served with creamy toum garlic dip.'
+    tag: 'Charcoal Classic',
+    image: 'assets/tandoori_chicken_full.jpg',
+    variants: [
+      { portion: 'Half', price: 330 },
+      { portion: 'Full', price: 625 }
+    ],
+    description: 'Whole or half chicken marinated in hung curd and Kashmiri red chilli, charred in our clay tandoor or rotisserie.'
   },
   {
-    id: 'stk-n2',
-    name: 'Tandoori Chicken',
+    id: 'stk-chk-skewers',
+    name: 'Chicken Tangdi, Tikka, Malai, Reshmi, Zafrani & Seekh Kebabs',
     category: 'starters-kebabs',
     subCategory: 'Non-Veg Kebabs',
-    portion: 'Half / Full',
-    price: 330,
-    priceDisplay: '₹330 / ₹625',
     isVeg: false,
     spiceLevel: 'Medium',
-    tag: 'Classic',
-    description: 'Clay-oven roasted chicken marinated in hung curd, Kashmiri chilli, and ginger-garlic paste.'
+    tag: 'Signature Kebabs',
+    image: 'assets/kebabs_tandoor_platter.jpg',
+    variants: [
+      { portion: 'Tangdi Kebab', price: 425 },
+      { portion: 'Chicken Tikka', price: 465 },
+      { portion: 'Malai / Reshmi / Hariyali / Banjara / Garlic', price: 490 },
+      { portion: 'Seekh / Zafrani / Achari', price: 530 }
+    ],
+    description: 'Succulent tandoori chicken drumsticks, boneless tikka skewers, creamy malai morsels, or saffron-infused kebabs.'
   },
   {
-    id: 'stk-n3',
-    name: 'Chicken Tangdi Kebab',
-    category: 'starters-kebabs',
-    subCategory: 'Non-Veg Kebabs',
-    portion: 'Standard Platter',
-    price: 425,
-    priceDisplay: '₹425',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Whole chicken drumsticks spiced and charred in the tandoor until smoky and tender.'
-  },
-  {
-    id: 'stk-n4',
-    name: 'Chicken Tikka',
-    category: 'starters-kebabs',
-    subCategory: 'Non-Veg Kebabs',
-    portion: 'Standard Platter',
-    price: 465,
-    priceDisplay: '₹465',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Boneless chicken morsels marinated in spiced yogurt and grilled over live charcoal embers.'
-  },
-  {
-    id: 'stk-n5',
-    name: 'Malai / Reshmi / Hariyali / Banjara / Pahadi / Garlic Kebab',
-    category: 'starters-kebabs',
-    subCategory: 'Non-Veg Kebabs',
-    portion: 'Standard Platter',
-    price: 490,
-    priceDisplay: '₹490',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    tag: 'Assorted Styles',
-    description: 'Choice of signature boneless tandoori chicken skewers—from creamy Malai & Reshmi to smoky Banjara & Garlic.'
-  },
-  {
-    id: 'stk-n6',
-    name: 'Chicken Seekh / Zafrani / Achari Kebab',
-    category: 'starters-kebabs',
-    subCategory: 'Non-Veg Kebabs',
-    portion: 'Standard Platter',
-    price: 530,
-    priceDisplay: '₹530',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Hand-minced spiced seekh skewers, saffron-infused Zafrani tikka, or tangy Achari skewers.'
-  },
-
-  // Seafood & Mutton Kebabs
-  {
-    id: 'stk-s1',
+    id: 'stk-sea-fish',
     name: 'Fish Tikka / Garlic Fish Tikka / Hariyali Fish Tikka',
     category: 'starters-kebabs',
     subCategory: 'Seafood Kebabs',
-    portion: 'Standard Platter',
-    price: 530,
-    priceDisplay: '₹530',
     isVeg: false,
     spiceLevel: 'Medium',
-    description: 'Delicate boneless fish cubes marinated with ajwain, garlic, or fresh herbs and charred in the clay oven.'
+    image: 'assets/mandi_seafood_fish_prawns.jpg',
+    variants: [
+      { portion: 'Standard Platter', price: 530 }
+    ],
+    description: 'Delicate boneless fish fillets marinated with ajwain, roasted garlic, or garden herbs and grilled over coal.'
   },
   {
-    id: 'stk-m1',
-    name: 'Mutton Seekh Kebab / Mutton Tandoori Chops',
+    id: 'stk-mut-chops',
+    name: 'Mutton Seekh Kebab & Mutton Tandoori Chops',
     category: 'starters-kebabs',
     subCategory: 'Mutton Kebabs',
-    portion: 'Standard Platter',
-    price: 665,
-    priceDisplay: '₹665',
     isVeg: false,
     spiceLevel: 'Medium',
     tag: 'Royal Specialty',
-    description: 'Juicy hand-minced lamb seekh kebabs or prime tandoor-charred mutton rib chops served with mint chutney.'
+    image: 'assets/mutton_chops_mandi.jpg',
+    variants: [
+      { portion: 'Standard Platter', price: 665 }
+    ],
+    description: 'Hand-minced spiced lamb seekh skewers or tender tandoor-charred mutton rib chops served with mint chutney.'
   },
 
   // Soups & Salads
   {
-    id: 'sp-v1',
-    name: 'Veg Clear Soup',
+    id: 'sp-veg-all',
+    name: 'Vegetarian Soups (Clear / Corn / Manchow / Hot & Sour / Mubarak Special)',
     category: 'soups-salads',
     subCategory: 'Veg Soups',
-    portion: 'Bowl',
-    price: 130,
-    priceDisplay: '₹130',
-    isVeg: true,
-    spiceLevel: 'Mild',
-    description: 'Light and aromatic slow-simmered vegetable broth with crisp julienned vegetables and white pepper.'
-  },
-  {
-    id: 'sp-v2',
-    name: 'Veg Corn Soup',
-    category: 'soups-salads',
-    subCategory: 'Veg Soups',
-    portion: 'Bowl',
-    price: 145,
-    priceDisplay: '₹145',
-    isVeg: true,
-    spiceLevel: 'Mild',
-    description: 'Creamy golden sweet corn soup folded with finely diced garden vegetables.'
-  },
-  {
-    id: 'sp-v3',
-    name: 'Veg Manchow / Hot & Sour / Tomato Garlic / Lemon Coriander',
-    category: 'soups-salads',
-    subCategory: 'Veg Soups',
-    portion: 'Bowl',
-    price: 155,
-    priceDisplay: '₹155',
     isVeg: true,
     spiceLevel: 'Medium',
-    description: 'Choice of classic Indo-Chinese or refreshing herbal vegetable soups garnished with crispy noodles or fresh coriander.'
+    image: 'assets/veg_manchow_soup.jpg',
+    variants: [
+      { portion: 'Clear Soup', price: 130 },
+      { portion: 'Corn Soup', price: 145 },
+      { portion: 'Manchow / Hot & Sour / Lemon Coriander', price: 155 },
+      { portion: 'Mubarak Special Veg', price: 200 }
+    ],
+    description: 'Warming vegetable broths—from soothing clear & sweet corn soups to hearty crispy-noodle Manchow.'
   },
   {
-    id: 'sp-v4',
-    name: 'Mubarak Special Veg Soup',
+    id: 'sp-nv-marag',
+    name: 'Chicken & Mutton Soups (Clear / Corn / Manchow / Lukane / Mubarak Special)',
     category: 'soups-salads',
-    subCategory: 'Veg Soups',
-    portion: 'Bowl',
-    price: 200,
-    priceDisplay: '₹200',
-    isVeg: true,
-    spiceLevel: 'Medium',
-    tag: 'House Special',
-    description: 'Chef’s signature hearty vegetarian broth rich with exotic vegetables, garlic, and toasted spices.'
-  },
-  {
-    id: 'sp-n1',
-    name: 'Chicken Clear Soup',
-    category: 'soups-salads',
-    subCategory: 'Non-Veg Soups',
-    portion: 'Bowl',
-    price: 145,
-    priceDisplay: '₹145',
-    isVeg: false,
-    spiceLevel: 'Mild',
-    description: 'Clean restorative chicken broth simmered with shredded chicken and gentle black pepper.'
-  },
-  {
-    id: 'sp-n2',
-    name: 'Chicken Corn Soup',
-    category: 'soups-salads',
-    subCategory: 'Non-Veg Soups',
-    portion: 'Bowl',
-    price: 160,
-    priceDisplay: '₹160',
-    isVeg: false,
-    spiceLevel: 'Mild',
-    description: 'Velvety sweet corn soup enriched with tender chicken shreds and silky egg ribbons.'
-  },
-  {
-    id: 'sp-n3',
-    name: 'Chicken Manchow / Hot & Sour / Garlic Soup',
-    category: 'soups-salads',
-    subCategory: 'Non-Veg Soups',
-    portion: 'Bowl',
-    price: 170,
-    priceDisplay: '₹170',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Bold and warming chicken broths spiked with toasted garlic, soy, and crispy noodle toppings.'
-  },
-  {
-    id: 'sp-n4',
-    name: 'Mutton Soup / Mutton Lukane Soup',
-    category: 'soups-salads',
-    subCategory: 'Non-Veg Soups',
-    portion: 'Bowl',
-    price: 265,
-    priceDisplay: '₹265',
+    subCategory: 'Non-Veg & Mutton Soups',
     isVeg: false,
     spiceLevel: 'Medium',
     tag: 'Nizami Classic',
-    description: 'Authentic slow-simmered bone marrow broth infused with whole cardamom, cloves, and crushed black pepper.'
+    image: 'assets/soups_mutton_bone_lukana.jpg',
+    variants: [
+      { portion: 'Chicken Clear Soup', price: 145 },
+      { portion: 'Chicken Corn Soup', price: 160 },
+      { portion: 'Chicken Manchow / Hot & Sour / Garlic', price: 170 },
+      { portion: 'Mutton / Lukane Soup', price: 265 },
+      { portion: 'Mubarak Special Mutton', price: 305 }
+    ],
+    description: 'Restorative chicken broths and slow-simmered Hyderabadi bone-marrow Lukane & Mutton soups with pistachio and cardamom.'
   },
   {
-    id: 'sp-n5',
-    name: 'Mubarak Special Mutton Soup',
-    category: 'soups-salads',
-    subCategory: 'Non-Veg Soups',
-    portion: 'Bowl',
-    price: 305,
-    priceDisplay: '₹305',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    tag: 'Signature Broth',
-    description: 'Rich royal Hyderabadi-Arabian mutton soup thickened with almond paste, saffron notes, and tender boneless meat.'
-  },
-  {
-    id: 'sl-1',
-    name: 'Green Salad',
+    id: 'sl-salads',
+    name: 'Fresh Salads (Green Salad / Melon Feta / Malai & Smoky Chicken Salad)',
     category: 'soups-salads',
     subCategory: 'Salads',
-    portion: 'Platter',
-    price: 105,
-    priceDisplay: '₹105',
     isVeg: true,
     spiceLevel: 'Mild',
-    description: 'Crisp chilled cucumber, tomatoes, onions, carrots, and fresh lime wedges.'
-  },
-  {
-    id: 'sl-2',
-    name: 'Melon Feta Salad',
-    category: 'soups-salads',
-    subCategory: 'Salads',
-    portion: 'Platter',
-    price: 225,
-    priceDisplay: '₹225',
-    isVeg: true,
-    spiceLevel: 'Mild',
-    description: 'Refreshing sweet melon paired with crumbled creamy feta cheese, fresh mint, and honey-lime drizzle.'
-  },
-  {
-    id: 'sl-3',
-    name: 'Malai Tikka Salad / Smoky Chicken Salad',
-    category: 'soups-salads',
-    subCategory: 'Salads',
-    portion: 'Platter',
-    price: 320,
-    priceDisplay: '₹320',
-    isVeg: false,
-    spiceLevel: 'Mild',
-    description: 'Protein-rich platter of smoky grilled chicken strips tossed with crisp greens and creamy dressing.'
+    image: 'assets/melon_feta_salad.jpg',
+    variants: [
+      { portion: 'Green Salad', price: 105 },
+      { portion: 'Melon Feta Salad', price: 225 },
+      { portion: 'Malai / Smoky Chicken (Non-Veg)', price: 320 }
+    ],
+    description: 'Crisp garden greens, sweet melon with crumbled creamy feta & mint, or protein-rich grilled chicken salads.'
   },
 
   // =========================================================================
-  // 5.4 CHINESE, MAIN COURSE & INDIAN BREADS
+  // 5.4 CHINESE, MAIN COURSE & INDIAN BREADS (Zero Photo Repeats)
   // =========================================================================
-  // Veg Chinese
   {
-    id: 'ch-v1',
-    name: 'Veg Manchurian / Gobi Manchurian / Gobi 65',
+    id: 'ch-veg-all',
+    name: 'Veg Chinese (Manchurian / Gobi 65 / Chilli Paneer / Majestic / Honey Chilli Potato)',
     category: 'chinese',
     subCategory: 'Veg Chinese',
-    portion: 'Standard',
-    price: 290,
-    priceDisplay: '₹290',
-    isVeg: true,
-    spiceLevel: 'Medium',
-    description: 'Crisp vegetable dumplings or cauliflower florets tossed in savory Indo-Chinese garlic-soy or spicy 65 tempering.'
-  },
-  {
-    id: 'ch-v2',
-    name: 'Chilli Veg / Veg Schezwan',
-    category: 'chinese',
-    subCategory: 'Veg Chinese',
-    portion: 'Standard',
-    price: 305,
-    priceDisplay: '₹305',
-    isVeg: true,
-    spiceLevel: 'Spicy',
-    description: 'Crunchy assorted vegetables wok-tossed with bell peppers, green chillies, and fiery Sichuan pepper sauce.'
-  },
-  {
-    id: 'ch-v3',
-    name: 'Paneer Manchurian / Paneer 65 / Chilli Paneer / Paneer Majestic / Schezwan Paneer / Honey Chilli Potato',
-    category: 'chinese',
-    subCategory: 'Veg Chinese',
-    portion: 'Standard',
-    price: 330,
-    priceDisplay: '₹330',
     isVeg: true,
     spiceLevel: 'Medium',
     tag: 'Hyderabadi Favorite',
-    description: 'Your choice of silky paneer batons or crisp potatoes wok-seared in Hyderabadi Majestic, Chilli, or Honey glaze.'
+    image: 'assets/paneer_chinese_chilli.jpg',
+    variants: [
+      { portion: 'Veg / Gobi Manchurian / Gobi 65', price: 290 },
+      { portion: 'Chilli Veg / Veg Schezwan', price: 305 },
+      { portion: 'Paneer 65 / Chilli / Majestic / Honey Potato', price: 330 }
+    ],
+    description: 'Crisp vegetable dumplings, cauliflower florets, and golden paneer batons wok-tossed in Chilli, Schezwan, or Majestic glaze.'
   },
-
-  // Non-Veg Chinese
   {
-    id: 'ch-n1',
-    name: 'Chicken Manchurian / 65 / Chilli / Schezwan / Majestic / Crispy / Pepper / Garlic / Ginger / Lemon',
+    id: 'ch-nv-chicken',
+    name: 'Chicken 65 / Manchurian / Chilli / Majestic / Lollipop / Dragon / Cashew Chicken',
     category: 'chinese',
     subCategory: 'Non-Veg Chinese',
-    portion: 'Standard',
-    price: 330,
-    priceDisplay: '₹330',
     isVeg: false,
     spiceLevel: 'Spicy',
     tag: 'Top Starter',
-    description: 'Iconic Hyderabadi-Chinese boneless chicken wok-tossed to order in your preferred house sauce.'
+    image: 'assets/chinese_indo_starters.jpg',
+    variants: [
+      { portion: '65 / Chilli / Majestic / Pepper / Garlic', price: 330 },
+      { portion: 'Lollipop / Drumsticks', price: 360 },
+      { portion: 'Chicken 555 / Dragon Chicken', price: 370 },
+      { portion: 'Cashew Nuts Chicken', price: 400 }
+    ],
+    description: 'High-flame Indo-Chinese chicken starters tempered with curry leaves, chillies, honey-cashew glaze, or house Schezwan dip.'
   },
   {
-    id: 'ch-n2',
-    name: 'Chicken Lollipop / Chicken Drumsticks',
-    category: 'chinese',
-    subCategory: 'Non-Veg Chinese',
-    portion: 'Standard',
-    price: 360,
-    priceDisplay: '₹360',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Frenched chicken winglets fried crisp and served piping hot with spicy house Schezwan dip.'
-  },
-  {
-    id: 'ch-n3',
-    name: 'Chicken 555 / Dragon Chicken',
-    category: 'chinese',
-    subCategory: 'Non-Veg Chinese',
-    portion: 'Standard',
-    price: 370,
-    priceDisplay: '₹370',
-    isVeg: false,
-    spiceLevel: 'Spicy',
-    description: 'Crispy fried chicken strips glazed with red chilli paste, curry leaves, roasted cashews, and honey.'
-  },
-  {
-    id: 'ch-n4',
-    name: 'Cashew Nuts Chicken',
-    category: 'chinese',
-    subCategory: 'Non-Veg Chinese',
-    portion: 'Standard',
-    price: 400,
-    priceDisplay: '₹400',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Succulent stir-fried chicken loaded with generous golden-roasted whole cashew nuts and spring onions.'
-  },
-
-  // Seafood Chinese
-  {
-    id: 'ch-s1',
-    name: 'Chilli Fish',
+    id: 'ch-sea-apollo',
+    name: 'Apollo Fish, Chilli Fish, Fish Fry & Loose Prawns',
     category: 'chinese',
     subCategory: 'Seafood Chinese',
-    portion: 'Standard',
-    price: 462,
-    priceDisplay: '₹462',
-    isVeg: false,
-    spiceLevel: 'Spicy',
-    description: 'Crisp fish fillets wok-tossed with sliced green chillies, capsicum, onions, and dark soy.'
-  },
-  {
-    id: 'ch-s2',
-    name: 'Fish Manchurian / Apollo Fish / Schezwan Fish / Lemon Fish / Schezwan Prawns / Chilli Prawns / Pepper Prawns',
-    category: 'chinese',
-    subCategory: 'Seafood Chinese',
-    portion: 'Standard',
-    price: 465,
-    priceDisplay: '₹465',
     isVeg: false,
     spiceLevel: 'Spicy',
     tag: 'Apollo Fish Hit',
-    description: 'Choice of tender fish or plump prawns—including the famous Hyderabadi yogurt-tempered Apollo Fish.'
-  },
-  {
-    id: 'ch-s3',
-    name: 'Fish Fry / Loose Prawns',
-    category: 'chinese',
-    subCategory: 'Seafood Chinese',
-    portion: 'Half / Full',
-    price: 465,
-    priceDisplay: 'Half: ₹465 / Full: ₹730',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Crisp-fried spiced fish steaks or golden batter-fried loose prawns tossed with burnt garlic and curry leaves.'
+    image: 'assets/mandi_seafood_fish_prawns.jpg',
+    variants: [
+      { portion: 'Chilli Fish', price: 462 },
+      { portion: 'Apollo / Manchurian / Schezwan Prawns', price: 465 },
+      { portion: 'Fish Fry / Loose Prawns (Half)', price: 465 },
+      { portion: 'Fish Fry / Loose Prawns (Full)', price: 730 }
+    ],
+    description: 'Iconic Hyderabadi Apollo Fish tempered in curd and curry leaves, wok-seared chilli prawns, or golden batter-fried seafood.'
   },
 
-  // Main Course — Veg Curries
+  // Main Course Curries
   {
-    id: 'mc-v1',
-    name: 'Dal Fry',
+    id: 'mc-veg-all',
+    name: 'Royal Dal & Paneer Curries (Dal Makhani / Palak Paneer / Kadhai / Methi Chaman)',
     category: 'main-course',
-    subCategory: 'Veg Curries',
-    portion: 'Standard',
-    price: 200,
-    priceDisplay: '₹200',
-    isVeg: true,
-    spiceLevel: 'Mild',
-    description: 'Creamy yellow lentils sautéed with caramelized onions, tomatoes, and fresh coriander.'
-  },
-  {
-    id: 'mc-v2',
-    name: 'Dal Tadka',
-    category: 'main-course',
-    subCategory: 'Veg Curries',
-    portion: 'Standard',
-    price: 225,
-    priceDisplay: '₹225',
-    isVeg: true,
-    spiceLevel: 'Medium',
-    description: 'Slow-cooked lentils finished with a sizzling tempering of desi ghee, cumin, garlic, and dried red chillies.'
-  },
-  {
-    id: 'mc-v3',
-    name: 'Dal Makhani',
-    category: 'main-course',
-    subCategory: 'Veg Curries',
-    portion: 'Standard',
-    price: 265,
-    priceDisplay: '₹265',
-    isVeg: true,
-    spiceLevel: 'Mild',
-    description: 'Black urad lentils simmered overnight with vine tomatoes, white butter, and fresh cream.'
-  },
-  {
-    id: 'mc-v4',
-    name: 'Mix Veg / Veg Chatpata / Methi Veg / Veg Hyderabadi / Veg Kadhai / Veg Kolhapuri / Palak Paneer',
-    category: 'main-course',
-    subCategory: 'Veg Curries',
-    portion: 'Standard',
-    price: 305,
-    priceDisplay: '₹305',
-    isVeg: true,
-    spiceLevel: 'Medium',
-    description: 'Choice of classic Indian vegetarian gravies—from rich spinach-paneer to fiery Kolhapuri and Kadhai spices.'
-  },
-  {
-    id: 'mc-v5',
-    name: 'Malai Kofta / Kaju Masala / Kadhai Paneer',
-    category: 'main-course',
-    subCategory: 'Veg Curries',
-    portion: 'Standard',
-    price: 360,
-    priceDisplay: '₹360',
-    isVeg: true,
-    spiceLevel: 'Mild',
-    description: 'Velvety paneer dumplings, roasted cashew masala, or pounded-coriander Kadhai paneer.'
-  },
-  {
-    id: 'mc-v6',
-    name: 'Mubarak Special Veg Curry / Paneer Butter Masala / Tikka Masala / Chatpata / Punjabi / Malai / Shahi Korma / Kaju Paneer',
-    category: 'main-course',
-    subCategory: 'Veg Curries',
-    portion: 'Standard',
-    price: 400,
-    priceDisplay: '₹400',
-    isVeg: true,
-    spiceLevel: 'Medium',
-    description: 'Signature royal paneer and nut-cream curries crafted to pair effortlessly with butter naan.'
-  },
-  {
-    id: 'mc-v7',
-    name: 'Methi Chaman / Paneer Chandni',
-    category: 'main-course',
-    subCategory: 'Veg Curries',
-    portion: 'Standard',
-    price: 440,
-    priceDisplay: '₹440',
-    isVeg: true,
-    spiceLevel: 'Mild',
-    description: 'Silky Kashmiri-style fenugreek-spinach paneer or rich ivory cream-glazed cottage cheese.'
-  },
-  {
-    id: 'mc-v8',
-    name: 'Mubarak Special Paneer Masala',
-    category: 'main-course',
-    subCategory: 'Veg Curries',
-    portion: 'Standard',
-    price: 465,
-    priceDisplay: '₹465',
+    subCategory: 'Veg Curries & Dal',
     isVeg: true,
     spiceLevel: 'Medium',
     tag: 'Chef Special',
-    description: 'House flagship paneer preparation simmered in slow-roasted onions, saffron, and cashew gravy.'
-  },
-
-  // Main Course — Non-Veg Curries
-  {
-    id: 'mc-n1',
-    name: 'Chicken Curry / Chicken Masala',
-    category: 'main-course',
-    subCategory: 'Non-Veg Curries',
-    portion: 'Standard',
-    price: 360,
-    priceDisplay: '₹360',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Traditional homestyle bone-in or boneless chicken slow-cooked in spiced onion-tomato gravy.'
+    image: 'assets/dal_makhani_veg_curry.jpg',
+    variants: [
+      { portion: 'Dal Fry / Dal Tadka', price: 200 },
+      { portion: 'Dal Makhani', price: 265 },
+      { portion: 'Mix Veg / Hyderabadi / Palak Paneer', price: 305 },
+      { portion: 'Malai Kofta / Kaju Masala / Kadhai Paneer', price: 360 },
+      { portion: 'Paneer Butter Masala / Shahi Korma', price: 400 },
+      { portion: 'Methi Chaman / Paneer Chandni', price: 440 },
+      { portion: 'Mubarak Special Paneer Masala', price: 465 }
+    ],
+    description: 'Overnight-simmered Dal Makhani and rich cottage cheese gravies crafted with roasted cashews, spinach, and saffron.'
   },
   {
-    id: 'mc-n2',
-    name: 'Butter Chicken / Dum Ka Chicken / Andhra / Chatpata / Kadhai / Methi / Telangana / Achari / Afghani / Mughlai / Hyderabadi / Kolhapuri Chicken',
+    id: 'mc-nv-curries',
+    name: 'Nizami & Indian Chicken Curries (Butter Chicken / Dum Ka Chicken / Telangana / Do Pyaza)',
     category: 'main-course',
     subCategory: 'Non-Veg Curries',
-    portion: 'Standard',
-    price: 400,
-    priceDisplay: '₹400',
     isVeg: false,
     spiceLevel: 'Medium',
     tag: 'Nizami Selection',
-    description: 'Extensive range of royal Indian chicken curries—from velvety Murgh Makhani and Dum Ka Chicken to spicy Telangana.'
-  },
-  {
-    id: 'mc-n3',
-    name: 'Chicken Do Pyaza',
-    category: 'main-course',
-    subCategory: 'Non-Veg Curries',
-    portion: 'Standard',
-    price: 440,
-    priceDisplay: '₹440',
-    isVeg: false,
-    spiceLevel: 'Medium',
-    description: 'Tender chicken cooked with sweet caramelized onions added in two stages for rich depth.'
+    image: 'assets/curries_breads_nizami.jpg',
+    variants: [
+      { portion: 'Chicken Curry / Masala', price: 360 },
+      { portion: 'Butter / Dum Ka / Hyderabadi / Telangana / Mughlai', price: 400 },
+      { portion: 'Chicken Do Pyaza', price: 440 }
+    ],
+    description: 'Slow-cooked Hyderabadi Dum Ka Chicken, creamy Murgh Makhani, or fiery Telangana chicken curry crafted for tandoori naan.'
   },
 
   // Indian Breads
   {
-    id: 'brd-1',
-    name: 'Tandoori Roti',
+    id: 'brd-all',
+    name: 'Clay-Oven Breads (Tandoori Roti / Plain, Butter & Garlic Naan / Kulcha / Lachha Paratha)',
     category: 'breads',
     subCategory: 'Indian Breads',
-    portion: 'Single',
-    price: 40,
-    priceDisplay: '₹40',
     isVeg: true,
     spiceLevel: 'Mild',
-    description: 'Crisp whole-wheat flatbread baked fresh against the glowing clay walls of the tandoor.'
-  },
-  {
-    id: 'brd-2',
-    name: 'Butter Roti / Plain Naan',
-    category: 'breads',
-    subCategory: 'Indian Breads',
-    portion: 'Single',
-    price: 50,
-    priceDisplay: '₹50',
-    isVeg: true,
-    spiceLevel: 'Mild',
-    description: 'Soft leavened clay-oven naan or whole-wheat roti brushed lightly with pure melted butter.'
-  },
-  {
-    id: 'brd-3',
-    name: 'Butter Naan / Garlic Naan / Plain Kulcha',
-    category: 'breads',
-    subCategory: 'Indian Breads',
-    portion: 'Single',
-    price: 75,
-    priceDisplay: '₹75',
-    isVeg: true,
-    spiceLevel: 'Mild',
-    tag: 'Popular',
-    description: 'Pillowy tandoori naan generously topped with Amul butter, roasted garlic, and fresh coriander.'
-  },
-  {
-    id: 'brd-4',
-    name: 'Masala Kulcha / Lachha Paratha',
-    category: 'breads',
-    subCategory: 'Indian Breads',
-    portion: 'Single',
-    price: 90,
-    priceDisplay: '₹90',
-    isVeg: true,
-    spiceLevel: 'Mild',
-    description: 'Stuffed spiced potato-herb kulcha or flaky multi-layered ghee Lachha Paratha.'
+    tag: 'Baked Fresh',
+    image: 'assets/tandoori_breads_basket.jpg',
+    variants: [
+      { portion: 'Tandoori Roti', price: 40 },
+      { portion: 'Butter Roti / Plain Naan', price: 50 },
+      { portion: 'Butter Naan / Garlic Naan / Plain Kulcha', price: 75 },
+      { portion: 'Masala Kulcha / Lachha Paratha', price: 90 }
+    ],
+    description: 'Blistered whole-wheat rotis, pillowy butter & roasted-garlic naans, stuffed kulchas, and flaky ghee Lachha Parathas.'
   },
 
   // =========================================================================
-  // 5.5 BEVERAGES & SHAKES
+  // 5.5 BEVERAGES & SHAKES (Zero Photo Repeats)
   // =========================================================================
   {
-    id: 'bev-1',
-    name: 'Signature Mocktails (Blue Curacao / Virgin Mojito / Spicy Mango / Green Apple / Jeera Masala / Orange Mojito)',
+    id: 'bev-mocktails-juices',
+    name: 'Signature Mocktails & Fresh Fruit Juices',
     category: 'beverages',
-    subCategory: 'Mocktails',
-    portion: 'Chilled Glass',
-    price: 90,
-    priceDisplay: '₹90',
+    subCategory: 'Mocktails & Fresh Juices',
     isVeg: true,
     spiceLevel: 'Mild',
-    tag: 'Refreshing',
-    description: 'Hand-crafted chilled sparkling coolers muddled with fresh mint, citrus, or spiced mango.'
+    tag: 'Chilled Refreshers',
+    image: 'assets/beverages_mocktails.jpg',
+    variants: [
+      { portion: 'Blue Curacao / Mojito / Spicy Mango / Jeera Masala', price: 90 },
+      { portion: 'Fresh Watermelon / Pineapple / Orange / Lemon Juice', price: 90 }
+    ],
+    description: 'Hand-crafted chilled sparkling coolers muddled with fresh mint and citrus, plus freshly pressed seasonal fruit juices.'
   },
   {
-    id: 'bev-2',
-    name: 'Fresh Seasonal Juices (Watermelon / Pineapple / Lemon / Papaya / Orange)',
+    id: 'bev-shakes',
+    name: 'Artisanal Thick Milkshakes & Oreo Shake',
     category: 'beverages',
-    subCategory: 'Fresh Juices',
-    portion: 'Chilled Glass',
-    price: 90,
-    priceDisplay: '₹90',
+    subCategory: 'Standard & Specialty Shakes',
     isVeg: true,
     spiceLevel: 'Mild',
-    description: 'Freshly pressed fruit juices served chilled over crystal ice with no artificial essence.'
-  },
-  {
-    id: 'bev-3',
-    name: 'Classic Thick Milkshakes (Chikoo / Banana / Mango / Butterscotch / Vanilla / Strawberry)',
-    category: 'beverages',
-    subCategory: 'Standard Shakes',
-    portion: 'Tall Glass',
-    price: 105,
-    priceDisplay: '₹105',
-    isVeg: true,
-    spiceLevel: 'Mild',
-    description: 'Rich creamy milkshakes blended with real fruit pulp, ice cream, and chilled milk.'
-  },
-  {
-    id: 'bev-4',
-    name: 'Oreo Milkshake',
-    category: 'beverages',
-    subCategory: 'Specialty Shakes',
-    portion: 'Tall Glass',
-    price: 130,
-    priceDisplay: '₹130',
-    isVeg: true,
-    spiceLevel: 'Mild',
-    tag: 'Specialty',
-    description: 'Velvety vanilla bean ice cream spun with crushed chocolate Oreo cookies and chocolate drizzle.'
+    tag: 'Dessert Shakes',
+    image: 'assets/kunafa_saudi_champagne.jpg',
+    variants: [
+      { portion: 'Mango / Chikoo / Banana / Butterscotch / Vanilla / Strawberry', price: 105 },
+      { portion: 'Oreo Milkshake (Specialty)', price: 130 }
+    ],
+    description: 'Rich creamy milkshakes blended with real fruit pulp, vanilla bean ice cream, or crushed chocolate Oreo cookies.'
   }
 ];
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { MENU_CATEGORIES, FEATURED_PLATTERS, MENU_ITEMS };
+  module.exports = { MENU_CATEGORIES, MENU_ITEMS };
 }

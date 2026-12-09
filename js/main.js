@@ -1,6 +1,6 @@
 /**
  * Mubarak Arabian Mandi House (@Kachiguda, Hyderabad)
- * Client-Side Interactive Menu with Dish Photography, Dietary Filters, & WhatsApp Table Booking Engine
+ * Client-Side Interactive Menu with Unique Dish Photography, Portion Variant Selector, & WhatsApp Table Booking Engine
  * Complies with PRD Section 3, 4, 5 & 6 (DPDP Act 2023 client-side transit)
  */
 
@@ -79,60 +79,8 @@ function initLiveHoursStatus() {
 }
 
 /* ==========================================================================
-   3. Dish Image & Icon Helpers (Zero Emojis)
+   3. Icon Helper (Zero Emojis)
    ========================================================================== */
-function getDishImage(item) {
-  if (item.image) return item.image;
-
-  const sub = (item.subCategory || '').toLowerCase();
-  const cat = (item.category || '').toLowerCase();
-  const name = (item.name || '').toLowerCase();
-
-  if (cat === 'mandi') {
-    if (sub.includes('veg')) return 'assets/mandi_veg_paneer.jpg';
-    if (sub.includes('seafood') || name.includes('fish') || name.includes('prawn')) return 'assets/mandi_seafood_fish_prawns.jpg';
-    if (sub.includes('mutton')) {
-      if (name.includes('madfoon') || name.includes('chops')) return 'assets/hero_mandi_banquet.png';
-      return 'assets/signature_mix_mandi.png';
-    }
-    if (sub.includes('chicken')) {
-      if (name.includes('ghee roast') || name.includes('faham') || name.includes('bbq')) return 'assets/mandi_chicken_ghee_roast.jpg';
-      return 'assets/signature_mix_mandi.png';
-    }
-    return 'assets/signature_mix_mandi.png';
-  }
-
-  if (cat === 'kabsa') {
-    if (sub.includes('veg')) return 'assets/mandi_veg_paneer.jpg';
-    if (sub.includes('seafood')) return 'assets/mandi_seafood_fish_prawns.jpg';
-    return 'assets/kabsa_royal_platter.jpg';
-  }
-
-  if (cat === 'starters-kebabs') {
-    return 'assets/kebabs_tandoor_platter.jpg';
-  }
-
-  if (cat === 'soups-salads') {
-    if (sub.includes('salad')) return 'assets/kebabs_tandoor_platter.jpg';
-    return 'assets/soups_mutton_bone_lukana.jpg';
-  }
-
-  if (cat === 'chinese') {
-    if (sub.includes('seafood')) return 'assets/mandi_seafood_fish_prawns.jpg';
-    return 'assets/chinese_indo_starters.jpg';
-  }
-
-  if (cat === 'main-course' || cat === 'breads') {
-    return 'assets/curries_breads_nizami.jpg';
-  }
-
-  if (cat === 'beverages') {
-    return 'assets/kunafa_saudi_champagne.jpg';
-  }
-
-  return 'assets/signature_mix_mandi.png';
-}
-
 function renderSpiceIcon(spiceLevel) {
   if (spiceLevel === 'Spicy') {
     return `<svg class="icon-svg-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`;
@@ -144,7 +92,7 @@ function renderSpiceIcon(spiceLevel) {
 }
 
 /* ==========================================================================
-   4. Interactive Digital Menu (Categories, Veg/Non-Veg Toggle, Search)
+   4. Interactive Digital Menu (Unique Dish Cards + Interactive Portions)
    ========================================================================== */
 function initInteractiveMenu() {
   const menuGrid = document.getElementById('menuGridContainer');
@@ -175,12 +123,14 @@ function initInteractiveMenu() {
     if (searchQuery.trim() !== '') {
       const q = searchQuery.toLowerCase().trim();
       filtered = filtered.filter((item) => {
+        const matchVariant = item.variants.some(
+          (v) => v.portion.toLowerCase().includes(q) || String(v.price).includes(q)
+        );
         return (
           item.name.toLowerCase().includes(q) ||
           item.subCategory.toLowerCase().includes(q) ||
-          item.portion.toLowerCase().includes(q) ||
           item.description.toLowerCase().includes(q) ||
-          item.priceDisplay.toLowerCase().includes(q)
+          matchVariant
         );
       });
     }
@@ -203,11 +153,34 @@ function initInteractiveMenu() {
     menuGrid.innerHTML = filtered
       .map((item) => {
         const spiceClass = item.spiceLevel === 'Spicy' ? 'spicy' : '';
-        const imgSrc = getDishImage(item);
+        const defaultVariant = item.variants[0];
+        const minPrice = Math.min(...item.variants.map((v) => v.price));
+        const maxPrice = Math.max(...item.variants.map((v) => v.price));
+        const priceRangeDisplay =
+          minPrice === maxPrice
+            ? `₹${minPrice.toLocaleString('en-IN')}`
+            : `₹${defaultVariant.price.toLocaleString('en-IN')}`;
+
+        const variantButtonsHtml = item.variants
+          .map(
+            (v, idx) => `
+              <button
+                type="button"
+                class="portion-variant-pill ${idx === 0 ? 'active' : ''}"
+                data-portion="${escapeHtml(v.portion)}"
+                data-price="${v.price}"
+                onclick="window.selectCardPortion(this)"
+              >
+                ${escapeHtml(v.portion)} · ₹${v.price.toLocaleString('en-IN')}
+              </button>
+            `
+          )
+          .join('');
+
         return `
-          <article class="menu-card">
+          <article class="menu-card" data-dish-id="${escapeHtml(item.id)}">
             <div class="menu-card-media">
-              <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.name)}" loading="lazy">
+              <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy">
               <span class="menu-card-media-tag">${escapeHtml(item.subCategory)}</span>
             </div>
             <div class="menu-card-content">
@@ -218,14 +191,23 @@ function initInteractiveMenu() {
                     <h4 class="dish-name">${escapeHtml(item.name)}</h4>
                     ${item.tag ? `<div class="dish-subcat">${escapeHtml(item.tag)}</div>` : ''}
                   </div>
-                  <div class="dish-price">${escapeHtml(item.priceDisplay)}</div>
+                  <div class="dish-price">${priceRangeDisplay}</div>
                 </div>
                 <p class="dish-desc">${escapeHtml(item.description)}</p>
+                <div class="portion-pills-group" role="group" aria-label="Select portion for ${escapeHtml(item.name)}">
+                  ${variantButtonsHtml}
+                </div>
               </div>
               <div class="dish-meta-row">
-                <span class="portion-pill">${escapeHtml(item.portion)}</span>
                 <span class="spice-pill ${spiceClass}">${renderSpiceIcon(item.spiceLevel)} ${escapeHtml(item.spiceLevel)}</span>
-                <button type="button" class="btn btn-outline-dark btn-sm" onclick="window.prefillBookingDish('${escapeJs(item.name)} (${escapeJs(item.portion)})')">
+                <button
+                  type="button"
+                  class="btn btn-outline-dark btn-sm add-note-btn"
+                  data-dish-name="${escapeHtml(item.name)}"
+                  data-selected-portion="${escapeHtml(defaultVariant.portion)}"
+                  data-selected-price="${defaultVariant.price}"
+                  onclick="window.addDishToBookingNote(this)"
+                >
                   Add to Note
                 </button>
               </div>
@@ -235,6 +217,46 @@ function initInteractiveMenu() {
       })
       .join('');
   }
+
+  window.selectCardPortion = (btn) => {
+    const card = btn.closest('.menu-card');
+    if (!card) return;
+    card.querySelectorAll('.portion-variant-pill').forEach((p) => p.classList.remove('active'));
+    btn.classList.add('active');
+
+    const price = parseInt(btn.getAttribute('data-price'), 10);
+    const portion = btn.getAttribute('data-portion');
+
+    const priceEl = card.querySelector('.dish-price');
+    if (priceEl && !isNaN(price)) {
+      priceEl.textContent = `₹${price.toLocaleString('en-IN')}`;
+    }
+
+    const addBtn = card.querySelector('.add-note-btn');
+    if (addBtn) {
+      addBtn.setAttribute('data-selected-portion', portion);
+      addBtn.setAttribute('data-selected-price', String(price));
+    }
+  };
+
+  window.addDishToBookingNote = (btn) => {
+    const name = btn.getAttribute('data-dish-name');
+    const portion = btn.getAttribute('data-selected-portion');
+    const price = btn.getAttribute('data-selected-price');
+    const dishLabel = `${name} (${portion} - ₹${price})`;
+
+    const notesEl = document.getElementById('special_notes');
+    const reserveSection = document.getElementById('reservations');
+    if (notesEl) {
+      const existing = notesEl.value.trim();
+      if (!existing.includes(dishLabel)) {
+        notesEl.value = existing ? `${existing}, ${dishLabel}` : `Interested in: ${dishLabel}`;
+      }
+    }
+    if (reserveSection) {
+      reserveSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
@@ -278,20 +300,6 @@ function initInteractiveMenu() {
       if (b.getAttribute('data-diet') === 'all') b.classList.add('active');
     });
     renderMenu();
-  };
-
-  window.prefillBookingDish = (dishLabel) => {
-    const notesEl = document.getElementById('special_notes');
-    const reserveSection = document.getElementById('reservations');
-    if (notesEl) {
-      const existing = notesEl.value.trim();
-      if (!existing.includes(dishLabel)) {
-        notesEl.value = existing ? `${existing}, ${dishLabel}` : `Interested in: ${dishLabel}`;
-      }
-    }
-    if (reserveSection) {
-      reserveSection.scrollIntoView({ behavior: 'smooth' });
-    }
   };
 
   window.jumpToMenuCategory = (catId) => {
@@ -510,9 +518,4 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
-}
-
-function escapeJs(str) {
-  if (!str) return '';
-  return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 }
