@@ -5,6 +5,14 @@
    Zero Neon · Zero Purple Gradients · Matte Tactile Editorial Hierarchy
    ========================================================================== */
 
+@font-face {
+  font-family: 'Cormorant Fallback';
+  src: local('Georgia'), local('Times New Roman');
+  size-adjust: 89%;
+  ascent-override: 96%;
+  descent-override: 26%;
+}
+
 :root {
   /* Core Surfaces */
   --bg-primary: #0E0B09;
@@ -37,11 +45,10 @@
   --error-coral: #EE8880;
   --whatsapp-green: #25D366;
 
-  /* Typography Families */
-  --font-serif: 'Cormorant Garamond', Georgia, serif;
-  --font-display: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  /* Typography Families (Latin script only) */
+  --font-serif: 'Cormorant Garamond', 'Cormorant Fallback', Georgia, serif;
+  --font-display: 'Cinzel', 'Cormorant Fallback', Georgia, serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-arabic: 'Amiri', Georgia, serif;
 
   /* Cohesive Modular Type Scale (8 steps, readable mobile baseline) */
   --text-xs: 0.8125rem;    /* 13px */

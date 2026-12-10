@@ -30,7 +30,7 @@ Per Step 0, I invoked the installed **Mobbin MCP** server (`mobbin_mobbin:search
 - **Display & Dish Headings (`Cormorant Garamond`, weights 300–500):** Large, light-weight editorial serif with subtle negative tracking on hero titles (`clamp(2.5rem, 5vw, 4.5rem)`) for an understated Michelin/hotel-dining editorial feel.
 - **Section Eyebrows & Labels (`Cinzel` or uppercase `Inter`):** Generous letter-spacing (`0.18em–0.24em`) at legible `13px–14px` sizing (`font-display: swap`).
 - **Body, Prices & Form UI (`Inter` / `Plus Jakarta Sans`, weights 300–400):** Crisp geometric sans at `16px+` (`1rem`) minimum on mobile, using `font-variant-numeric: tabular-nums` so prices (`₹930`, `₹1,395`) align cleanly.
-- **Arabic Decorative Accent (`Amiri` or `Reem Kufi`):** Used sparingly in the Hero (`مبارك · مندي`) and Footer (`بيت المندي العربي`) as `aria-hidden="true"` cultural texture.
+- **Script Policy:** Strict Latin script only (no Arabic/Urdu text or fonts loaded).
 
 ### C. Section Layout Patterns
 1. **Header (`sticky` / `fixed` overlay):** Transparent over the full-viewport Hero, smoothly transitioning on scroll (`> 48px`) to `rgba(14, 11, 9, 0.92)` with `backdrop-filter: blur(12px)` and a `1px solid var(--line)` bottom border. Single slim utility line (`4.7★ · Open 12:00 PM – 12:30 AM · +91 80968 08181`) above or integrated cleanly so mobile chrome stays compact (`<= 76px`). Logo left, 4 centered links, single gold-outline `"Book a Table"` CTA right.
