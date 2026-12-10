@@ -16,6 +16,7 @@ const MIME_TYPES = {
   '.webp': 'image/webp',
   '.avif': 'image/avif',
   '.svg': 'image/svg+xml',
+  '.xml': 'application/xml; charset=utf-8',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain',
   '.woff2': 'font/woff2',
@@ -36,10 +37,18 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // Clean URL support (matches Vercel cleanUrls: true behavior locally)
+  if (!path.extname(filePath) && !fs.existsSync(filePath) && fs.existsSync(filePath + '.html')) {
+    filePath = filePath + '.html';
+  }
+
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
-      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end('<h1>404 Not Found</h1><p><a href="/index.html">Return to Home</a></p>');
+      const notFoundPath = path.join(BASE_DIR, '404.html');
+      fs.readFile(notFoundPath, (nfErr, nfData) => {
+        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(nfErr ? '<h1>404 Not Found</h1><p><a href="/">Return Home</a></p>' : nfData);
+      });
       return;
     }
 

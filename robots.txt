@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mubarak-mandi-house.vercel.app/sitemap.xml
