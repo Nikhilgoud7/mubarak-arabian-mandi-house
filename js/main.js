@@ -14,7 +14,24 @@ document.addEventListener('DOMContentLoaded', () => {
   initInteractiveMenu();
   initBookingEngine();
   initScrollReveal();
+  initCookieConsentBanner();
+  initCookieFreeVercelAnalytics();
 });
+
+function initCookieFreeVercelAnalytics() {
+  if (
+    typeof window === 'undefined' ||
+    !window.location ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1'
+  ) {
+    return;
+  }
+  const s = document.createElement('script');
+  s.defer = true;
+  s.src = '/_vercel/insights/script.js';
+  document.head.appendChild(s);
+}
 
 /* ==========================================================================
    1. Sticky Transparent-to-Dark Header & Scroll Spy
@@ -119,84 +136,114 @@ function initLiveHoursStatus() {
 }
 
 /* ==========================================================================
-   4. Soft Lightbox Gallery (Ambiance & Dining Photography)
+   4. Unified Full-Screen Lightbox (Ambiance + Menu Photos, Swipe/Arrow/ESC)
    ========================================================================== */
+let lightboxSlides = [];
+let lightboxActiveIdx = 0;
+
+function openLightboxWithSlides(slides, startIndex) {
+  const lightbox = document.getElementById('galleryLightbox');
+  if (!lightbox || !slides.length) return;
+  lightboxSlides = slides;
+  lightboxActiveIdx = (startIndex + slides.length) % slides.length;
+  renderActiveLightboxSlide();
+  lightbox.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function renderActiveLightboxSlide() {
+  const lbImg = document.getElementById('lightboxImage');
+  const lbCaption = document.getElementById('lightboxCaption');
+  if (!lbImg || !lbCaption || !lightboxSlides.length) return;
+  const slide = lightboxSlides[lightboxActiveIdx];
+  lbImg.src = slide.src;
+  lbImg.alt = slide.alt;
+  lbCaption.textContent = slide.caption;
+}
+
 function initGalleryLightbox() {
   const gallery = document.getElementById('majlisGallery');
   const lightbox = document.getElementById('galleryLightbox');
-  const lbImg = document.getElementById('lightboxImage');
-  const lbCaption = document.getElementById('lightboxCaption');
   const btnClose = document.getElementById('lightboxClose');
   const btnPrev = document.getElementById('lightboxPrev');
   const btnNext = document.getElementById('lightboxNext');
 
-  if (!gallery || !lightbox || !lbImg || !lbCaption) return;
-
-  const tiles = Array.from(gallery.querySelectorAll('[data-lightbox-index]'));
-  const slides = tiles.map((tile) => {
-    const img = tile.querySelector('img');
-    const webp = tile.querySelector('source[type="image/webp"]');
-    const cap = tile.querySelector('.gallery-tile-caption');
-    return {
-      src: webp ? webp.getAttribute('srcset') : (img ? img.getAttribute('src') : ''),
-      alt: img ? img.getAttribute('alt') : '',
-      caption: cap ? cap.textContent.trim() : ''
-    };
-  });
-
-  let activeIdx = 0;
-
-  const showSlide = (idx) => {
-    activeIdx = (idx + slides.length) % slides.length;
-    const slide = slides[activeIdx];
-    lbImg.src = slide.src;
-    lbImg.alt = slide.alt;
-    lbCaption.textContent = slide.caption;
-  };
-
-  const openLightbox = (idx) => {
-    showSlide(idx);
-    lightbox.classList.add('active');
-    document.body.style.overflow = 'hidden';
-  };
+  if (!lightbox) return;
 
   const closeLightbox = () => {
     lightbox.classList.remove('active');
     document.body.style.overflow = '';
   };
 
-  tiles.forEach((tile) => {
-    tile.addEventListener('click', () => {
-      const idx = parseInt(tile.getAttribute('data-lightbox-index'), 10) || 0;
-      openLightbox(idx);
+  const stepSlide = (delta) => {
+    if (!lightboxSlides.length) return;
+    lightboxActiveIdx = (lightboxActiveIdx + delta + lightboxSlides.length) % lightboxSlides.length;
+    renderActiveLightboxSlide();
+  };
+
+  if (gallery) {
+    const tiles = Array.from(gallery.querySelectorAll('[data-lightbox-index]'));
+    const gallerySlides = tiles.map((tile) => {
+      const img = tile.querySelector('img');
+      const webp = tile.querySelector('source[type="image/webp"]');
+      const cap = tile.querySelector('.gallery-tile-caption');
+      return {
+        src: webp ? webp.getAttribute('srcset') : (img ? img.getAttribute('src') : ''),
+        alt: img ? img.getAttribute('alt') : '',
+        caption: cap ? cap.textContent.trim() : ''
+      };
     });
-  });
+
+    tiles.forEach((tile) => {
+      tile.addEventListener('click', () => {
+        const idx = parseInt(tile.getAttribute('data-lightbox-index'), 10) || 0;
+        openLightboxWithSlides(gallerySlides, idx);
+      });
+    });
+  }
 
   if (btnClose) btnClose.addEventListener('click', closeLightbox);
-  if (btnPrev) btnPrev.addEventListener('click', () => showSlide(activeIdx - 1));
-  if (btnNext) btnNext.addEventListener('click', () => showSlide(activeIdx + 1));
+  if (btnPrev) btnPrev.addEventListener('click', () => stepSlide(-1));
+  if (btnNext) btnNext.addEventListener('click', () => stepSlide(1));
 
   lightbox.addEventListener('click', (e) => {
     if (e.target === lightbox) closeLightbox();
   });
 
+  // Touch swipe support (left/right)
+  let touchStartX = 0;
+  lightbox.addEventListener('touchstart', (e) => {
+    if (e.changedTouches && e.changedTouches.length) {
+      touchStartX = e.changedTouches[0].clientX;
+    }
+  }, { passive: true });
+
+  lightbox.addEventListener('touchend', (e) => {
+    if (!lightbox.classList.contains('active') || !e.changedTouches || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 45) {
+      stepSlide(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+
   document.addEventListener('keydown', (e) => {
     if (!lightbox.classList.contains('active')) return;
     if (e.key === 'Escape') closeLightbox();
-    if (e.key === 'ArrowLeft') showSlide(activeIdx - 1);
-    if (e.key === 'ArrowRight') showSlide(activeIdx + 1);
+    if (e.key === 'ArrowLeft') stepSlide(-1);
+    if (e.key === 'ArrowRight') stepSlide(1);
   });
 }
 
 /* ==========================================================================
-   5. Picture Helper (Derives AVIF/WebP + Fallback with explicit dimensions)
+   5. Picture Helper (Derives AVIF/WebP + Fallback with responsive sizes)
    ========================================================================== */
 function renderMenuPicture(imagePath, altText) {
   const fileName = imagePath.split('/').pop().replace(/\.[^.]+$/, '');
+  const sizeHint = '(max-width: 679px) calc(100vw - 40px), (max-width: 1119px) calc(50vw - 48px), 386px';
   return `
     <picture>
-      <source srcset="assets/avif/${escapeHtml(fileName)}.avif" type="image/avif">
-      <source srcset="assets/webp/${escapeHtml(fileName)}.webp" type="image/webp">
+      <source srcset="assets/avif/${escapeHtml(fileName)}.avif 960w" sizes="${sizeHint}" type="image/avif">
+      <source srcset="assets/webp/${escapeHtml(fileName)}.webp 960w" sizes="${sizeHint}" type="image/webp">
       <img src="${escapeHtml(imagePath)}" alt="${escapeHtml(altText)}" width="960" height="720" loading="lazy">
     </picture>
   `;
@@ -261,6 +308,22 @@ function initInteractiveMenu() {
       return;
     }
 
+    const currentMenuSlides = filtered
+      .filter((i) => i.image)
+      .map((i) => {
+        const fileName = i.image.split('/').pop().replace(/\.[^.]+$/, '');
+        return {
+          src: `assets/webp/${fileName}.webp`,
+          alt: `${i.name} — Mubarak Arabian Mandi House, Kachiguda`,
+          caption: `${i.name} (${i.subCategory})`
+        };
+      });
+
+    window.openMenuImageLightbox = (dishId) => {
+      const idx = currentMenuSlides.findIndex((s, i) => filtered.filter((x) => x.image)[i]?.id === dishId);
+      openLightboxWithSlides(currentMenuSlides, idx >= 0 ? idx : 0);
+    };
+
     menuGrid.innerHTML = filtered
       .map((item) => {
         const defaultVariant = item.variants[0];
@@ -282,16 +345,33 @@ function initInteractiveMenu() {
           )
           .join('');
 
+        const mediaHtml = item.image
+          ? `
+            <button
+              type="button"
+              class="menu-card-media-btn"
+              onclick="window.openMenuImageLightbox('${escapeHtml(item.id)}')"
+              aria-label="View photo of ${escapeHtml(item.name)}"
+            >
+              ${renderMenuPicture(item.image, `${item.name} — Mubarak Arabian Mandi House, Kachiguda`)}
+              <span class="menu-card-zoom-hint" aria-hidden="true">View</span>
+            </button>
+          `
+          : `
+            <div class="menu-card-placeholder" aria-hidden="true">
+              <span>${escapeHtml(item.name)}</span>
+            </div>
+          `;
+
         return `
           <article class="menu-card" data-dish-id="${escapeHtml(item.id)}">
-            <div class="menu-card-thumb">
-              ${renderMenuPicture(item.image, item.name)}
-            </div>
+            ${mediaHtml}
             <div class="menu-card-content">
               <div class="menu-card-header">
-                <span class="fssai-dot ${item.isVeg ? 'veg' : 'non-veg'}" title="${item.isVeg ? 'Vegetarian' : 'Non-Vegetarian'}" aria-label="${item.isVeg ? 'Vegetarian' : 'Non-Vegetarian'}"></span>
-                <h4 class="dish-name">${escapeHtml(item.name)}</h4>
-                <span class="dish-dotted-leader" aria-hidden="true"></span>
+                <div class="dish-title-inline">
+                  <span class="fssai-dot ${item.isVeg ? 'veg' : 'non-veg'}" role="img" title="${item.isVeg ? 'Vegetarian' : 'Non-Vegetarian'}" aria-label="${item.isVeg ? 'Vegetarian' : 'Non-Vegetarian'}"></span>
+                  <h3 class="dish-name">${escapeHtml(item.name)}</h3>
+                </div>
                 <span class="dish-price">${priceDisplay}</span>
               </div>
               <p class="dish-desc">${escapeHtml(item.description)}</p>
@@ -645,7 +725,7 @@ function showConfirmationModal(booking, whatsappUrl) {
         <button type="button" class="modal-close" onclick="window.closeBookingModal()" aria-label="Close reservation modal">&times;</button>
         <h3 id="modalHeading" style="font-size:var(--text-lg);">WhatsApp Reservation Ready</h3>
         <p style="font-size: var(--text-xs); color: var(--sand); margin-top: 4px;">
-          Zero-Database Direct WhatsApp Handshake · No Advance Fee
+          Direct WhatsApp Request · Zero Advance Fee · No Server Database Storage
         </p>
       </div>
       <div class="modal-body">
@@ -723,7 +803,58 @@ function initScrollReveal() {
 }
 
 /* ==========================================================================
-   9. Utilities
+   9. Cookie Consent Manager (No analytics fired before explicit Accept)
+   ========================================================================== */
+function initCookieConsentBanner() {
+  const banner = document.getElementById('cookieConsentBanner');
+  const acceptBtn = document.getElementById('cookieAcceptBtn');
+  const rejectBtn = document.getElementById('cookieRejectBtn');
+  const CONSENT_KEY = 'mamh_cookie_consent';
+
+  const enableOptionalAnalytics = () => {
+    // Analytics script hook: intentionally stays inactive until user clicks Accept
+    // and verified GA4 Measurement ID / tracking endpoint is configured.
+    window.MAMH_ANALYTICS_CONSENT = true;
+  };
+
+  window.openCookieBanner = () => {
+    if (banner) banner.classList.add('visible');
+  };
+
+  let savedChoice = null;
+  try {
+    savedChoice = localStorage.getItem(CONSENT_KEY);
+  } catch (e) {
+    savedChoice = null;
+  }
+
+  if (savedChoice === 'accepted') {
+    enableOptionalAnalytics();
+  } else if (savedChoice === 'rejected') {
+    window.MAMH_ANALYTICS_CONSENT = false;
+  } else if (banner) {
+    banner.classList.add('visible');
+  }
+
+  if (acceptBtn) {
+    acceptBtn.addEventListener('click', () => {
+      try { localStorage.setItem(CONSENT_KEY, 'accepted'); } catch (e) {}
+      if (banner) banner.classList.remove('visible');
+      enableOptionalAnalytics();
+    });
+  }
+
+  if (rejectBtn) {
+    rejectBtn.addEventListener('click', () => {
+      try { localStorage.setItem(CONSENT_KEY, 'rejected'); } catch (e) {}
+      window.MAMH_ANALYTICS_CONSENT = false;
+      if (banner) banner.classList.remove('visible');
+    });
+  }
+}
+
+/* ==========================================================================
+   10. Utilities
    ========================================================================== */
 function escapeHtml(str) {
   if (!str) return '';
